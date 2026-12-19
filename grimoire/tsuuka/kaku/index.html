@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>記録を書く | 通過記録 | 狐狼魔導書</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0907">
+<link rel="icon" href="../../emblem.svg" type="image/svg+xml">
+<style>
+
+:root{--desk:#0b0907;--paper:#241b14;--paper2:#2c2219;--ink:#eadfc8;--faded:#b3a58c;--red:#b5413a;--gold:#c9a45c;--fox:#f0a04b;--wolf:#a9b5cc;--line:#5a4733;
+--mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","IPAMincho",serif;
+--gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+--latin:"Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk) radial-gradient(ellipse at 50% 30%,#2a1c14 0,transparent 70%);color:var(--ink);font-family:var(--mincho);line-height:1.75;min-height:100vh}
+a{color:inherit}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:var(--paper);padding:6px 10px;z-index:9}
+.book{max-width:820px;margin:0 auto;padding:12px 8px 20px}
+.spread{position:relative;border-radius:6px;background:#3b2414;padding:7px;box-shadow:0 10px 40px #000c,inset 0 0 0 1px #6b4527}
+.page{position:relative;background:var(--paper);background-image:radial-gradient(ellipse at 50% 30%,var(--paper2) 0,var(--paper) 60%,#140e0a 100%),repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 5px);box-shadow:inset 0 0 40px #000a,inset 0 0 6px #000;padding:40px 22px 46px;overflow:hidden;min-height:70vh}
+.cn{position:absolute;width:44px;height:44px;opacity:.9}
+.cn.tl{left:8px;top:8px}.cn.tr{right:8px;top:8px;transform:scaleX(-1)}.cn.bl{left:8px;bottom:8px;transform:scaleY(-1)}.cn.br{right:8px;bottom:8px;transform:scale(-1)}
+.folio{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:var(--latin);font-size:11px;letter-spacing:.3em;color:var(--faded)}
+header{text-align:center;margin-top:6px}
+.la{display:block;font-family:var(--latin);font-style:italic;font-size:11px;letter-spacing:.4em;color:var(--gold)}
+h1{margin:2px 0 0;font-size:24px;letter-spacing:.12em;line-height:1.5;font-weight:700}
+h1 .no{color:var(--red)}
+h1 .fire{width:13px;vertical-align:middle;margin-right:6px}
+.rule{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--red);font-size:11px;margin:10px auto;max-width:240px}
+.rule span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.lead{margin:0 auto;max-width:24em;font-size:13.5px;line-height:2;text-align:center}
+.count{display:flex;justify-content:center;gap:18px;margin:14px 0 4px;font-family:var(--gothic);font-size:12px;color:var(--faded)}
+.count b{display:block;font-family:var(--latin);font-size:22px;color:var(--ink);font-weight:400;line-height:1.2;text-align:center}
+.count .kp b{color:var(--red)}
+.msg{margin:28px auto;max-width:26em;text-align:center;font-size:14px;line-height:2}
+.msg .sub{display:block;font-family:var(--gothic);font-size:12px;color:var(--faded)}
+.msg button{margin-top:10px;font:inherit;font-family:var(--gothic);font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--gold);padding:4px 14px;cursor:pointer}
+.hb{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px 0 7px;border:1px solid var(--line);border-radius:18px;color:var(--faded);background:transparent;font-size:13px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;flex:none;position:relative;z-index:1}
+.hb:hover{text-decoration:underline}
+.hb:focus-visible{outline:2px solid var(--faded);outline-offset:2px}
+.hb svg{width:18px;height:20px;flex:none}
+.colophon{margin-top:26px;text-align:center;font-family:var(--latin);letter-spacing:.25em;font-size:11px;color:var(--faded)}
+
+:root{color-scheme:dark}
+.back2{display:block;text-align:center;font-family:var(--gothic);font-size:12px;margin:6px 0 0}
+.back2 a{color:var(--faded);text-decoration:none;border-bottom:1px dotted var(--line)}
+.how{margin:18px auto 0;max-width:34em;padding:10px 14px 10px 30px;border:1px dashed var(--line);font-family:var(--gothic);font-size:12.5px;line-height:1.8;color:var(--faded)}
+.how li b{color:var(--ink)}
+.box{margin:20px auto 0;max-width:34em;font-family:var(--gothic)}
+.box h2{font-family:var(--mincho);font-size:15px;letter-spacing:.12em;color:var(--red);margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.box h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.f{margin:0 0 12px}
+.f>label,.f>.lab{display:block;font-size:12.5px;color:var(--gold);margin-bottom:3px}
+.f .need{color:#e08a83;font-size:11px;margin-left:4px}
+.f .hint{display:block;font-size:11.5px;color:var(--faded);margin-top:3px;line-height:1.6}
+.f .hint.warn2{color:#e7b36b}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#00000040;border:1px solid var(--line);border-radius:2px;padding:7px 9px;line-height:1.4}
+input[type=date]{min-height:40px}
+select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input:focus,textarea:focus,select:focus{outline:1px solid var(--fox);outline-offset:1px;border-color:var(--gold)}
+input[aria-invalid=true]{border-color:#e08a83}
+textarea{min-height:64px;resize:vertical}
+.two{display:flex;gap:8px;align-items:center}
+.two span{color:var(--faded);flex:none}
+.two input{flex:1 1 0;min-width:0}
+.radios{display:flex;gap:6px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:5px;border:1px solid var(--line);padding:5px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.radios input{accent-color:#c9a45c;margin:0}
+.mode{font-size:13px;line-height:1.8;padding:8px 12px;border-left:2px solid var(--gold);background:#00000033;margin:0 0 12px;word-break:break-word}
+.mode code{display:block;margin-top:4px;font-size:12px;color:var(--faded);white-space:pre-wrap;word-break:break-all}
+.errs{margin:0 0 10px;padding:6px 12px 6px 26px;border:1px solid #e08a83;color:#f2b3ad;font-size:12.5px;line-height:1.7}
+.fixes{margin:0 0 10px;padding:6px 12px 6px 26px;border:1px dashed #b08a4a;color:#e7c88f;font-size:12px;line-height:1.7}
+#out{min-height:70px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#f3e7cf;background:#00000066;word-break:break-all}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:42px;font:inherit;font-size:14px;padding:0 16px;border:1px solid var(--gold);border-radius:2px;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+.bt.main{background:var(--gold);color:#1a120c;font-weight:700}
+.bt[disabled]{opacity:.4;cursor:not-allowed}
+.bt:focus-visible{outline:2px solid var(--fox);outline-offset:2px}
+.bt.sub2{border-color:var(--line);color:var(--faded);font-size:13px;min-height:36px}
+.copymsg{min-height:1.6em;font-size:12.5px;color:var(--gold);margin:4px 0 0}
+.copymsg.ng{color:#f2b3ad}
+.loadmsg{font-size:12px;color:var(--faded);margin:0 0 8px}
+.loadmsg button{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--gold);padding:2px 10px;margin-left:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="book"><div class="spread">
+<main class="page"><svg class="cn tl" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg><svg class="cn tr" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg><svg class="cn bl" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg><svg class="cn br" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg>
+<a class="hb" data-home-tag href="../../" aria-label="狐狼魔導書のホームへ"><svg width="18" height="20" viewBox="-50 -64 100 108" aria-hidden="true" focusable="false"><polygon points="0,-22 -8,-20 -30,-60 -36,-12 -42,6 -26,20 -10,30 0,40" fill="#f0a04b"/><polygon points="0,-22 8,-20 27,-50 37,-12 47,2 39,7 45,15 36,19 40,25 22,28 10,32 0,40" fill="#8f99b0"/><polygon points="-11,-19 -27,-48 -30,-17" fill="#ffe1b8"/><polygon points="11,-19 25,-41 31,-15" fill="#cdd3e2" fill-opacity=".8"/><polygon points="-34,2 -14,8 -6,30 -22,18" fill="#ffe1b8"/><polygon points="-24,-2 -10,2 -22,4" fill="#121019"/><polygon points="24,-2 10,2 22,4" fill="#121019"/><polygon points="-5,32 5,32 0,40" fill="#121019"/></svg><span>‹ ホーム</span></a>
+<header>
+<span class="la" aria-hidden="true">SCRIBERE</span>
+<h1><svg class="fire" viewBox="-10 -15 20 30" aria-hidden="true"><path fill="#8fd3ff" d="M0,-14 C6,-6 9,0 9,5 C9,11 4,14 0,14 C-4,14 -9,11 -9,5 C-9,0 -4,-4 -2,-9 C-1,-5 1,-3 2,-2 C3,-6 2,-10 0,-14 Z"/></svg>記録を書く</h1>
+<div class="rule" aria-hidden="true"><span></span>✦<span></span></div>
+<p class="lead">入力欄に書くと、記録の書（kiroku.txt）に貼る1行ができます。</p>
+<p class="back2"><a href="../">‹ 通過記録にもどる</a></p>
+</header>
+<ol class="how">
+<li>下の欄に書く（<b>シナリオ名</b>だけは必ず）</li>
+<li>「<b>コピー</b>」を押す</li>
+<li>「<b>GitHubで開く</b>」を押す（SafariでGitHubにログインしておく）</li>
+<li>新しい記録はファイルの<b>いちばん下</b>に貼る。前の記録を直すときは、その行と置き換える</li>
+<li>右上の「<b>Commit changes…</b>」を押し、出てきた画面でもう一度「<b>Commit changes</b>」を押す</li>
+<li>数分たつと、通過記録のページに出ます</li>
+</ol>
+
+<section class="box" aria-labelledby="h-pick">
+<h2 id="h-pick">前の記録を直す</h2>
+<p class="loadmsg" id="loadmsg" aria-live="polite">記録の書を開いています…</p>
+<div class="f" id="pickwrap" hidden>
+<label for="pick">直す記録を選ぶ</label>
+<select id="pick"><option value="">（新しい記録を書く）</option></select>
+</div>
+</section>
+
+<form class="box" id="form" aria-labelledby="h-form" novalidate>
+<h2 id="h-form">記録の中身</h2>
+<p class="mode" id="mode" aria-live="polite"></p>
+<div class="f">
+<span class="lab" id="l-date">日付</span>
+<div class="two"><input type="date" id="d1" aria-labelledby="l-date" aria-describedby="h-date"><span>〜</span><input type="date" id="d2" aria-label="終わりの日（何日かかけたとき）" aria-describedby="h-date"></div>
+<span class="hint" id="h-date">1日で終わったときは左だけ。何日かかけたときは右に終わりの日。分からないときは空のまま。</span>
+</div>
+<div class="f">
+<label for="name">シナリオ名<span class="need">必ず</span></label>
+<input type="text" id="name" autocomplete="off">
+</div>
+<div class="f">
+<label for="yomi">よみ（ひらがな）</label>
+<input type="text" id="yomi" autocomplete="off" aria-describedby="h-yomi">
+<span class="hint" id="h-yomi">ページには出ません。あいうえお順で並べるのに使います。</span>
+</div>
+<div class="f">
+<label for="sys">システム</label>
+<input type="text" id="sys" list="dl-sys" autocomplete="off">
+<datalist id="dl-sys"></datalist>
+</div>
+<div class="f">
+<span class="lab" id="l-role">KP/PL</span>
+<div class="radios" role="radiogroup" aria-labelledby="l-role">
+<label><input type="radio" name="role" value="PL" checked>PL</label>
+<label><input type="radio" name="role" value="KP">KP</label>
+<label><input type="radio" name="role" value="">書かない</label>
+</div>
+</div>
+<div class="f">
+<label for="frm">形式</label>
+<input type="text" id="frm" list="dl-frm" autocomplete="off" placeholder="例：タイマン、3PL">
+<datalist id="dl-frm"></datalist>
+</div>
+<div class="f">
+<label for="author">作者</label>
+<input type="text" id="author" autocomplete="off">
+</div>
+<div class="f">
+<label for="note">ひとこと</label>
+<textarea id="note" rows="2"></textarea>
+</div>
+<div class="f">
+<label for="spoil">ネタバレ感想</label>
+<textarea id="spoil" rows="2" aria-describedby="h-spoil"></textarea>
+<span class="hint" id="h-spoil">ページでは、押したときだけ開きます。</span>
+</div>
+</form>
+
+<section class="box" aria-labelledby="h-out">
+<h2 id="h-out">できた1行</h2>
+<div id="errs" aria-live="polite"></div>
+<div id="fixes" aria-live="polite"></div>
+<textarea id="out" readonly aria-label="記録の書に貼る1行" rows="3"></textarea>
+<div class="acts">
+<button type="button" class="bt main" id="copy" disabled>コピー</button>
+<a class="bt" id="gh" href="https://github.com/foruhu/foruhu.github.io/edit/main/grimoire/tsuuka/kiroku.txt" target="_blank" rel="noopener noreferrer">GitHubで開く ⟶</a>
+</div>
+<p class="copymsg" id="copymsg" aria-live="polite"></p>
+<button type="button" class="bt sub2" id="reset">入力欄を空にする</button>
+</section>
+<noscript><p class="msg">この頁を使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+<footer class="colophon">© 狐狼</footer>
+<span class="folio" aria-hidden="true">— III —</span>
+</main>
+</div></div>
+<script>
+(function(){
+"use strict";
+// ── 記録の書（kiroku.txt）を読む部分。通過記録のページと「記録を書く」ページで同じものを使う ──
+// 日付「2025-03-01」「2025/3/1」を読む。読めなければ null
+function parseDay(s){
+  var m=/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(String(s||"").trim());
+  if(!m)return null;
+  var y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return {y:y,m:mo,d:d,key:y*10000+mo*100+d};
+}
+// 「2025-03-01~2025-04-08」のような期間も読む
+function parseDate(s){
+  s=(s||"").trim();
+  if(!s)return {ok:true,start:null,end:null};
+  var parts=s.split(/\s*[~〜～]\s*/);
+  if(parts.length>2)return {ok:false};
+  var a=parseDay(parts[0]);if(!a)return {ok:false};
+  var b=null;
+  if(parts.length===2&&parts[1]){b=parseDay(parts[1]);if(!b||b.key<a.key)return {ok:false}}
+  return {ok:true,start:a,end:b};
+}
+function pad(n){return (n<10?"0":"")+n}
+function isoDay(a){return a?a.y+"-"+pad(a.m)+"-"+pad(a.d):""}
+function fmtDate(r){
+  if(!r.start)return "日付不明";
+  var a=r.start,s=a.y+"."+pad(a.m)+"."+pad(a.d);
+  if(r.end&&r.end.key!==a.key){var b=r.end;s+=" – "+(b.y!==a.y?b.y+".":"")+pad(b.m)+"."+pad(b.d)}
+  return s;
+}
+// 「辜月のN{こげつのえぬ}」→ 名前と読みに分ける。{ } がおかしいときは bad=true
+function splitName(s){
+  s=String(s||"").trim();
+  var m=/^(.*?)\s*[{｛]([^{}｛｝]*)[}｝]\s*$/.exec(s);
+  if(m)return {name:m[1].trim(),yomi:m[2].trim(),bad:false};
+  return {name:s,yomi:"",bad:/[{}｛｝]/.test(s)};
+}
+function parse(text){
+  var out=[],bad=[];
+  text=String(text||"").replace(/^\uFEFF/,"");
+  text.split(/\r\n|\r|\n/).forEach(function(line,i){
+    var raw=line.trim();
+    if(!raw||raw.charAt(0)==="#"||raw.charAt(0)==="＃")return;
+    var f=raw.split(/[|｜]/).map(function(x){return x.trim()});
+    var nm=splitName(f[1]);
+    if(!nm.name){bad.push({no:i+1,why:"シナリオ名がない"});return}
+    if(nm.bad)bad.push({no:i+1,why:"読みの { } の書き方が読めない（名前のまま載せた）"});
+    var dt=parseDate(f[0]);
+    if(!dt.ok){bad.push({no:i+1,why:"日付の形が読めない（日付不明として載せた）"});dt={start:null,end:null}}
+    var role=(f[3]||"").toUpperCase().replace(/[ＫＰＬｋｐｌ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0).toUpperCase()});
+    if(role&&role!=="KP"&&role!=="PL"){bad.push({no:i+1,why:"KP/PLの欄は「KP」か「PL」"});role=""}
+    out.push({start:dt.start,end:dt.end,dateRaw:f[0]||"",name:nm.name,yomi:nm.yomi,sys:f[2]||"",role:role,form:f[4]||"",author:f[5]||"",note:f[6]||"",spoil:f.slice(7).join("｜").trim(),line:i+1,raw:raw});
+  });
+  return {list:out,bad:bad};
+}
+
+var SRC="../kiroku.txt",DRAFT="tsuuka-kaku-draft";
+var $=function(i){return document.getElementById(i)};
+var F={d1:$("d1"),d2:$("d2"),name:$("name"),yomi:$("yomi"),sys:$("sys"),frm:$("frm"),author:$("author"),note:$("note"),spoil:$("spoil")};
+var out=$("out"),copyBtn=$("copy"),copyMsg=$("copymsg"),errsEl=$("errs"),fixesEl=$("fixes"),modeEl=$("mode"),pick=$("pick"),pickWrap=$("pickwrap"),loadMsg=$("loadmsg"),form=$("form");
+var records=[],editing=null;
+var KANJI=/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3005-\u3007]/;
+var SYS_DEFAULT=["CoC6","CoC7","CoC","新クトゥルフ","パルプクトゥルフ","7版+パルプ","ネクロニカ","エモクロア","マダミス"];
+var FRM_DEFAULT=["タイマン","2PL","3PL","4PL","5PL","6PL","KPレス"];
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function roleVal(){var rs=document.getElementsByName("role");for(var i=0;i<rs.length;i++)if(rs[i].checked)return rs[i].value;return ""}
+function setRole(v){var rs=document.getElementsByName("role");for(var i=0;i<rs.length;i++)rs[i].checked=(rs[i].value===v)}
+function fillList(id,items){
+  var dl=$(id),seen={};dl.textContent="";
+  items.forEach(function(v){if(v&&!seen[v]){seen[v]=1;var o=el("option");o.value=v;dl.appendChild(o)}});
+}
+
+// 1つの欄をきれいにする。区切りの「|」や改行は、そのままだと行がこわれるので直して知らせる
+function clean(v,label,fixes,opt){
+  opt=opt||{};
+  var t=String(v||"");
+  if(/\r|\n/.test(t)){t=t.replace(/\s*(\r\n|\r|\n)+\s*/g," ");fixes.push(label+"：改行は1行にまとめた（記録は1行に1件のため）")}
+  t=t.trim();
+  if(!opt.keepPipe&&/[|｜]/.test(t)){t=t.replace(/[|｜]/g,"／");fixes.push(label+"：「|」は区切りに使うので「／」に変えた")}
+  if(opt.noBrace&&/[{}｛｝]/.test(t)){t=t.replace(/[{｛]/g,"（").replace(/[}｝]/g,"）");fixes.push(label+"：{ } は読みの印に使うので（ ）に変えた")}
+  return t;
+}
+function build(){
+  var errs=[],fixes=[];
+  var d1=F.d1.value,d2=F.d2.value,date="";
+  F.d1.removeAttribute("aria-invalid");F.d2.removeAttribute("aria-invalid");F.name.removeAttribute("aria-invalid");
+  if(d1&&!parseDay(d1)){errs.push("日付が読めません。");F.d1.setAttribute("aria-invalid","true")}
+  if(d2&&!parseDay(d2)){errs.push("終わりの日が読めません。");F.d2.setAttribute("aria-invalid","true")}
+  if(d2&&!d1){errs.push("終わりの日だけでなく、始まりの日も入れてください。");F.d1.setAttribute("aria-invalid","true")}
+  else if(d1&&d2&&d2<d1){errs.push("終わりの日が、始まりの日より前になっています。");F.d2.setAttribute("aria-invalid","true")}
+  if(d1)date=d1+(d2&&d2!==d1?"~"+d2:"");
+  var name=clean(F.name.value,"シナリオ名",fixes,{noBrace:true});
+  if(!name){errs.push("シナリオ名を入れてください。");F.name.setAttribute("aria-invalid","true")}
+  var yomi=clean(F.yomi.value,"よみ",fixes,{noBrace:true});
+  var cols=[date,name+(yomi?"{"+yomi+"}":""),clean(F.sys.value,"システム",fixes),roleVal(),clean(F.frm.value,"形式",fixes),clean(F.author.value,"作者",fixes),clean(F.note.value,"ひとこと",fixes),clean(F.spoil.value,"ネタバレ感想",fixes,{keepPipe:true})];
+  while(cols.length>2&&!cols[cols.length-1])cols.pop();
+  var line=cols.join(" | ").trim();
+  // 先頭に「#」が来ると読み飛ばされるので防ぐ（日付が空で名前が#から始まるとき）
+  if(line.charAt(0)==="#"||line.charAt(0)==="＃")line="| "+line;
+  // 読みのヒント
+  var yh=$("h-yomi");
+  if(name&&!yomi&&KANJI.test(name)){yh.textContent="漢字が入っているので、よみを書くとあいうえお順の正しい場所に並びます（書かないと「読みなし」に入ります）。";yh.className="hint warn2"}
+  else{yh.textContent="ページには出ません。あいうえお順で並べるのに使います。";yh.className="hint"}
+  // 同じ記録がもうないか（新しく書くときだけ）
+  if(!errs.length&&!editing){
+    var dup=records.filter(function(r){return r.name===name&&(r.start?isoDay(r.start):"")===(d1||"")})[0];
+    if(dup)fixes.push("同じ日付・名前の記録が、もう"+dup.line+"行目にあります。直したいときは上の「前の記録を直す」から選んでください。");
+  }
+  showList(errsEl,"errs",errs);showList(fixesEl,"fixes",fixes);
+  out.value=errs.length?"":line;
+  copyBtn.disabled=!!errs.length;
+  copyMsg.textContent="";copyMsg.className="copymsg";
+  renderMode();
+  saveDraft();
+  return out.value;
+}
+function showList(box,cls,items){
+  box.textContent="";if(!items.length)return;
+  var ul=el("ul",cls);items.forEach(function(t){ul.appendChild(el("li",null,t))});box.appendChild(ul);
+}
+function renderMode(){
+  modeEl.textContent="";
+  if(editing){
+    modeEl.appendChild(document.createTextNode("前の記録を直しています。kiroku.txt の "+editing.line+"行目を、下の「できた1行」と置き換えてください。"));
+    var c=el("code",null,"今の行："+editing.raw);modeEl.appendChild(c);
+  }else{
+    modeEl.appendChild(document.createTextNode("新しい記録です。kiroku.txt のいちばん下に、「できた1行」を貼ってください。"));
+  }
+}
+function setFields(r){
+  F.d1.value=r&&r.start?isoDay(r.start):"";
+  F.d2.value=r&&r.end&&r.start&&r.end.key!==r.start.key?isoDay(r.end):"";
+  F.name.value=r?r.name:"";F.yomi.value=r?r.yomi:"";F.sys.value=r?r.sys:"";
+  setRole(r?r.role:"PL");
+  F.frm.value=r?r.form:"";F.author.value=r?r.author:"";F.note.value=r?r.note:"";F.spoil.value=r?r.spoil:"";
+}
+function choose(idx){
+  var r=records[idx];
+  if(!r){editing=null;pick.value="";build();return}
+  editing={line:r.line,raw:r.raw};
+  setFields(r);
+  var b=build();
+  if(r.dateRaw&&!r.start)showList(fixesEl,"fixes",["この記録の日付「"+r.dateRaw+"」が読めなかったので、日付は空にしています。"]);
+  return b;
+}
+
+// ── コピー ──
+function copy(){
+  var t=out.value;if(!t)return;
+  function ok(){copyMsg.className="copymsg";copyMsg.textContent="コピーしました。次に「GitHubで開く」を押してください。"}
+  function ng(){
+    copyMsg.className="copymsg ng";
+    copyMsg.textContent="コピーできませんでした。上の行を長押しして「すべてを選択」→「コピー」で写してください。";
+    try{out.focus();out.select();out.setSelectionRange(0,t.length)}catch(e){}
+  }
+  function fallback(){
+    var good=false;
+    try{out.focus();out.select();out.setSelectionRange(0,t.length);good=document.execCommand("copy")}catch(e){good=false}
+    good?ok():ng();
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext!==false){navigator.clipboard.writeText(t).then(ok,fallback);return}
+  }catch(e){}
+  fallback();
+}
+
+// ── 下書き（ページを閉じても入力が消えないように、この端末にだけ置く） ──
+var canStore=true;
+function saveDraft(){
+  if(!canStore)return;
+  try{
+    var d={v:1,role:roleVal(),edit:editing},any=false;
+    Object.keys(F).forEach(function(k){d[k]=F[k].value;if(d[k])any=true});
+    if(!any&&!editing){localStorage.removeItem(DRAFT);return}
+    localStorage.setItem(DRAFT,JSON.stringify(d));
+  }catch(e){canStore=false}
+}
+function loadDraft(){
+  try{
+    var s=localStorage.getItem(DRAFT);if(!s)return null;
+    var d=JSON.parse(s);return d&&d.v===1?d:null;
+  }catch(e){return null}
+}
+function applyDraft(d){
+  Object.keys(F).forEach(function(k){if(typeof d[k]==="string")F[k].value=d[k]});
+  setRole(typeof d.role==="string"?d.role:"PL");
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT)}catch(e){}}
+
+function fillPick(){
+  pick.textContent="";
+  var o0=el("option",null,"（新しい記録を書く）");o0.value="";pick.appendChild(o0);
+  var idx=records.map(function(r,i){return i});
+  idx.sort(function(a,b){var ra=records[a],rb=records[b],ak=ra.start?ra.start.key:-1,bk=rb.start?rb.start.key:-1;return bk-ak||rb.line-ra.line});
+  idx.forEach(function(i){
+    var r=records[i],o=el("option",null,fmtDate(r)+"　"+r.name+(r.role?"（"+r.role+"）":""));
+    o.value=String(i);pick.appendChild(o);
+  });
+}
+function load(){
+  loadMsg.textContent="記録の書を開いています…";pickWrap.hidden=true;
+  function fail(why){
+    loadMsg.textContent="前の記録を読めなかったので、直す一覧は出せません（"+why+"）。新しい記録は書けます。";
+    var b=el("button",null,"もう一度読む");b.type="button";b.addEventListener("click",load);loadMsg.appendChild(b);
+  }
+  if(location.protocol==="file:"){fail("パソコンで直接ファイルを開いたため");return}
+  if(!window.fetch){fail("このブラウザでは読み込めないため");return}
+  var done=false,timer=setTimeout(function(){if(!done){done=true;fail("時間がかかりすぎたため")}},15000);
+  fetch(SRC,{cache:"no-cache"}).then(function(res){
+    if(!res.ok)throw new Error(res.status===404?"記録の書が見つからないため":"読み込みに失敗したため（"+res.status+"）");
+    return res.text();
+  }).then(function(text){
+    if(done)return;done=true;clearTimeout(timer);
+    var p=parse(text);records=p.list;
+    var sys=[],frm=[];records.forEach(function(r){if(r.sys)sys.push(r.sys);if(r.form)frm.push(r.form)});
+    fillList("dl-sys",SYS_DEFAULT.concat(sys));fillList("dl-frm",FRM_DEFAULT.concat(frm));
+    fillPick();pickWrap.hidden=false;
+    loadMsg.textContent=records.length+"件の記録を読みました。"+(p.bad.length?"（うまく読めない行が"+p.bad.length+"行あります。通過記録のページの下に行番号が出ます）":"");
+    // 下書きで前の記録を直していたら、その行がまだ同じときだけ続きにする
+    if(pendingEdit){
+      var hit=null;records.forEach(function(r,i){if(r.line===pendingEdit.line&&r.raw===pendingEdit.raw)hit=i});
+      if(hit!=null){editing={line:pendingEdit.line,raw:pendingEdit.raw};pick.value=String(hit)}
+      else{editing=null;loadMsg.textContent+=" 直していた行が変わっていたので、新しい記録として続けます。"}
+      pendingEdit=null;
+    }
+    build();
+  }).catch(function(e){
+    if(done)return;done=true;clearTimeout(timer);
+    fail(e&&e.message&&/ため/.test(e.message)?e.message:"通信の具合が悪いため");
+    if(pendingEdit){pendingEdit=null;editing=null;build()}
+  });
+}
+
+Object.keys(F).forEach(function(k){F[k].addEventListener("input",build);F[k].addEventListener("change",build)});
+var rs=document.getElementsByName("role");for(var i=0;i<rs.length;i++)rs[i].addEventListener("change",build);
+form.addEventListener("submit",function(e){e.preventDefault()});
+pick.addEventListener("change",function(){if(pick.value==="")choose(-1);else choose(+pick.value)});
+copyBtn.addEventListener("click",copy);
+$("reset").addEventListener("click",function(){
+  editing=null;pick.value="";setFields(null);clearDraft();build();try{F.name.focus()}catch(e){}
+});
+fillList("dl-sys",SYS_DEFAULT);fillList("dl-frm",FRM_DEFAULT);
+var pendingEdit=null,draft=loadDraft();
+if(draft){applyDraft(draft);if(draft.edit&&draft.edit.line)pendingEdit=draft.edit}
+build();
+load();
+})();
+</script>
+</body>
+</html>
