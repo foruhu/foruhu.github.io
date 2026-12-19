@@ -77,6 +77,19 @@ details.spoil p{margin:6px 0 0;padding:6px 10px;border-left:2px solid var(--red)
 .write{margin:26px 0 0;text-align:center;font-family:var(--gothic);font-size:12px}
 .write a{color:var(--faded);text-decoration:none;border-bottom:1px dotted var(--line)}
 .write a:hover{color:var(--ink)}
+/* 画像 */
+.pics{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 0}
+.pic{display:block;padding:0;border:1px solid var(--line);background:#00000040;width:92px;height:92px;cursor:zoom-in;overflow:hidden;border-radius:2px}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pic:focus-visible{outline:2px solid var(--fox);outline-offset:2px}
+.picng{display:flex;align-items:center;justify-content:center;width:92px;height:92px;border:1px dashed var(--line);font-family:var(--gothic);font-size:10.5px;line-height:1.5;color:var(--faded);text-align:center;padding:4px}
+.viewer{position:fixed;inset:0;z-index:50;background:#000000e6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px 12px 16px}
+.viewer[hidden]{display:none}
+.viewer img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;box-shadow:0 6px 30px #000}
+.viewer .cap{margin:8px 0 0;font-family:var(--gothic);font-size:12.5px;color:var(--faded);text-align:center}
+.viewer .x{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;font:inherit;font-family:var(--gothic);font-size:14px;color:var(--ink);background:#241b14;border:1px solid var(--gold);border-radius:2px;cursor:pointer;padding:0 12px}
+.viewer .x:focus-visible{outline:2px solid var(--fox);outline-offset:2px}
+.viewer .ng{font-family:var(--gothic);font-size:13px;color:var(--faded)}
 .msg{margin:28px auto;max-width:26em;text-align:center;font-size:14px;line-height:2}
 .msg .sub{display:block;font-family:var(--gothic);font-size:12px;color:var(--faded)}
 .msg button{margin-top:10px;font:inherit;font-family:var(--gothic);font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--gold);padding:4px 14px;cursor:pointer}
@@ -120,11 +133,12 @@ details.spoil p{margin:6px 0 0;padding:6px 10px;border-left:2px solid var(--red)
 <div id="logs" aria-live="polite"><p class="msg">記録の書を開いています…</p></div>
 <noscript><p class="msg">この頁を読むには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
 <div id="warn"></div>
-<p class="write"><a href="kaku/">✎ 記録を書く（狐狼用）</a></p>
+<p class="write" id="write" hidden><a href="kaku/">✎ 記録を書く</a></p>
 <footer class="colophon">© 狐狼</footer>
 <span class="folio" aria-hidden="true">— III —</span>
 </main>
 </div></div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="画像を大きく見る" hidden><button type="button" class="x" id="vclose">閉じる ✕</button><img id="vimg" alt=""><p class="cap" id="vcap"></p></div>
 <script>
 (function(){
 "use strict";
@@ -163,6 +177,24 @@ function splitName(s){
   if(m)return {name:m[1].trim(),yomi:m[2].trim(),bad:false};
   return {name:s,yomi:"",bad:/[{}｛｝]/.test(s)};
 }
+// 画像の欄「a.jpg、b.png」を読む。img/ の中のファイル名だけ（フォルダや外のアドレスは使わない）
+var IMG_MAX=3,IMG_EXT=/\.(jpe?g|png|webp|gif)$/i;
+function checkImageName(n){
+  if(!n)return "";
+  if(/[\/\\]/.test(n)||n.indexOf("..")>=0||/^[a-z]+:/i.test(n))return "画像「"+n+"」はファイル名だけを書く（フォルダやアドレスは使えない）";
+  if(!IMG_EXT.test(n))return "画像「"+n+"」はjpg・png・webp・gifのどれか";
+  return "";
+}
+function parseImages(s){
+  var list=[],bad=[];
+  String(s||"").split(/[、,，\s]+/).forEach(function(n){
+    n=n.trim();if(!n)return;
+    var w=checkImageName(n);if(w){bad.push(w+"（載せなかった）");return}
+    if(list.length>=IMG_MAX){bad.push("画像は1件に"+IMG_MAX+"枚まで（「"+n+"」は載せなかった）");return}
+    list.push(n);
+  });
+  return {list:list,bad:bad};
+}
 function parse(text){
   var out=[],bad=[];
   text=String(text||"").replace(/^\uFEFF/,"");
@@ -177,7 +209,10 @@ function parse(text){
     if(!dt.ok){bad.push({no:i+1,why:"日付の形が読めない（日付不明として載せた）"});dt={start:null,end:null}}
     var role=(f[3]||"").toUpperCase().replace(/[ＫＰＬｋｐｌ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0).toUpperCase()});
     if(role&&role!=="KP"&&role!=="PL"){bad.push({no:i+1,why:"KP/PLの欄は「KP」か「PL」"});role=""}
-    out.push({start:dt.start,end:dt.end,dateRaw:f[0]||"",name:nm.name,yomi:nm.yomi,sys:f[2]||"",role:role,form:f[4]||"",author:f[5]||"",note:f[6]||"",spoil:f.slice(7).join("｜").trim(),line:i+1,raw:raw});
+    var im=parseImages(f[8]);
+    im.bad.forEach(function(w){bad.push({no:i+1,why:w})});
+    if(f.length>9)bad.push({no:i+1,why:"欄が多すぎる（ネタバレ感想に「|」が入っているかも。9つめより後は読み飛ばした）"});
+    out.push({start:dt.start,end:dt.end,dateRaw:f[0]||"",name:nm.name,yomi:nm.yomi,sys:f[2]||"",role:role,form:f[4]||"",author:f[5]||"",note:f[6]||"",spoil:f[7]||"",images:im.list,imagesRaw:f[8]||"",line:i+1,raw:raw});
   });
   return {list:out,bad:bad};
 }
@@ -282,10 +317,64 @@ function renderLog(r){
   if(r.form)tags.appendChild(el("span","tag",r.form));
   if(r.author)tags.appendChild(el("span","by","作："+r.author));
   body.appendChild(tags);
+  if(r.images&&r.images.length){
+    var pics=el("div","pics");
+    r.images.forEach(function(n,i){pics.appendChild(makePic(r,n,i))});
+    body.appendChild(pics);
+  }
   if(r.note)body.appendChild(el("p","note",r.note));
   if(r.spoil){var dd=el("details","spoil");dd.appendChild(el("summary",null,"封じられた感想（ネタバレ）"));dd.appendChild(el("p",null,r.spoil));body.appendChild(dd)}
   li.appendChild(body);return li;
 }
+// ── 画像 ──
+var IMG_DIR="img/";
+function imgSrc(n){return IMG_DIR+encodeURIComponent(n)}
+function picNG(){return el("span","picng","画像を読み込めなかった")}
+function makePic(r,n,i){
+  var b=el("button","pic");b.type="button";
+  var label=r.name+"の画像"+(r.images.length>1?"（"+(i+1)+"枚目）":"");
+  b.setAttribute("aria-label",label+"を大きく見る");
+  var im=el("img");im.alt=label;im.loading="lazy";im.decoding="async";
+  im.addEventListener("error",function(){if(b.parentNode)b.parentNode.replaceChild(picNG(),b)});
+  im.src=imgSrc(n);
+  b.appendChild(im);
+  b.addEventListener("click",function(){openViewer(imgSrc(n),label,b)});
+  return b;
+}
+var viewer=$("viewer"),vimg=$("vimg"),vcap=$("vcap"),vclose=$("vclose"),lastFocus=null;
+function openViewer(src,label,from){
+  lastFocus=from||null;
+  var old=viewer.querySelector?viewer.querySelector(".ng"):null;if(old&&old.parentNode)old.parentNode.removeChild(old);
+  vimg.hidden=false;vimg.alt=label;vimg.src=src;vcap.textContent=label;
+  viewer.hidden=false;
+  try{document.body.style.overflow="hidden"}catch(e){}
+  try{vclose.focus()}catch(e){}
+}
+function closeViewer(){
+  if(viewer.hidden)return;
+  viewer.hidden=true;vimg.removeAttribute("src");
+  try{document.body.style.overflow=""}catch(e){}
+  if(lastFocus){try{lastFocus.focus()}catch(e){}}
+}
+vimg.addEventListener("error",function(){
+  if(viewer.hidden||!vimg.getAttribute("src"))return;
+  vimg.hidden=true;viewer.insertBefore(el("p","ng","画像を読み込めなかった。"),vcap);
+});
+vclose.addEventListener("click",closeViewer);
+viewer.addEventListener("click",function(e){if(e.target===viewer)closeViewer()});
+document.addEventListener("keydown",function(e){
+  if(viewer.hidden)return;
+  if(e.key==="Escape"||e.key==="Esc"){e.preventDefault();closeViewer()}
+  else if(e.key==="Tab"){e.preventDefault();try{vclose.focus()}catch(x){}}
+});
+
+// ── 「記録を書く」への入口は、印のある端末にだけ出す ──
+(function(){
+  var w=$("write"),on=false;
+  try{on=localStorage.getItem("tsuuka-kaku-mine")==="1"}catch(e){on=false}
+  if(w)w.hidden=!on;
+})();
+
 function clearSearch(){state.q="";qEl.value="";update();try{qEl.focus()}catch(e){}}
 function update(){
   buildTools();

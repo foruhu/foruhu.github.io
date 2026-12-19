@@ -84,6 +84,15 @@ textarea{min-height:64px;resize:vertical}
 .copymsg.ng{color:#f2b3ad}
 .loadmsg{font-size:12px;color:var(--faded);margin:0 0 8px}
 .loadmsg button{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--gold);padding:2px 10px;margin-left:6px;cursor:pointer}
+.mine{margin:14px auto 0;max-width:34em;font-family:var(--gothic);font-size:12px;color:var(--faded);text-align:center;line-height:1.8}
+.mine button{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:2px 10px;margin-left:6px;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pickbt{margin-bottom:4px}
+#photo:focus-visible+label{outline:2px solid var(--fox);outline-offset:2px}
+.photomsg{font-size:12.5px;color:var(--gold);margin:4px 0;line-height:1.7;min-height:1em}
+.photomsg.ng{color:#f2b3ad}
+.photoprev{display:block;max-width:180px;max-height:180px;border:1px solid var(--line);margin:4px 0}
+#ghimg{margin-top:6px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -97,7 +106,9 @@ textarea{min-height:64px;resize:vertical}
 <p class="lead">入力欄に書くと、記録の書（kiroku.txt）に貼る1行ができます。</p>
 <p class="back2"><a href="../">‹ 通過記録にもどる</a></p>
 </header>
+<p class="mine" id="mine" aria-live="polite"></p>
 <ol class="how">
+<li>画像を載せるときは、先に「<b>写真を選ぶ</b>」で軽くして保存し、「<b>画像をGitHubに上げる</b>」から上げる（「Commit changes」まで押す）</li>
 <li>下の欄に書く（<b>シナリオ名</b>だけは必ず）</li>
 <li>「<b>コピー</b>」を押す</li>
 <li>「<b>GitHubで開く</b>」を押す（SafariでGitHubにログインしておく）</li>
@@ -163,6 +174,23 @@ textarea{min-height:64px;resize:vertical}
 <textarea id="spoil" rows="2" aria-describedby="h-spoil"></textarea>
 <span class="hint" id="h-spoil">ページでは、押したときだけ開きます。</span>
 </div>
+<div class="f">
+<label for="imgs">画像の名前</label>
+<input type="text" id="imgs" autocomplete="off" aria-describedby="h-imgs" placeholder="例：2026-12-24-a1b2.jpg">
+<span class="hint" id="h-imgs">1件に3枚まで。「、」で区切ります。下の「写真を選ぶ」を使うと自動で入ります。</span>
+</div>
+<div class="f photo">
+<span class="lab">写真を軽くする</span>
+<input type="file" id="photo" accept="image/*" class="vh">
+<label class="bt sub2 pickbt" for="photo">写真を選ぶ</label>
+<p class="photomsg" id="photomsg" aria-live="polite"></p>
+<div id="photoout" hidden>
+<img id="photoprev" class="photoprev" alt="軽くした画像">
+<div class="acts"><a class="bt main" id="photosave" href="#" download>画像を保存</a><button type="button" class="bt" id="photoshare" hidden>共有して保存</button></div>
+</div>
+<a class="bt" id="ghimg" href="https://github.com/foruhu/foruhu.github.io/upload/main/grimoire/tsuuka/img" target="_blank" rel="noopener noreferrer">画像をGitHubに上げる ⟶</a>
+<span class="hint">KPや同卓者の名前が写った画像、ほかの人が描いた絵、シナリオの表紙、ネタバレの入った画像は、載せてよいか確かめてから。</span>
+</div>
 </form>
 
 <section class="box" aria-labelledby="h-out">
@@ -220,6 +248,24 @@ function splitName(s){
   if(m)return {name:m[1].trim(),yomi:m[2].trim(),bad:false};
   return {name:s,yomi:"",bad:/[{}｛｝]/.test(s)};
 }
+// 画像の欄「a.jpg、b.png」を読む。img/ の中のファイル名だけ（フォルダや外のアドレスは使わない）
+var IMG_MAX=3,IMG_EXT=/\.(jpe?g|png|webp|gif)$/i;
+function checkImageName(n){
+  if(!n)return "";
+  if(/[\/\\]/.test(n)||n.indexOf("..")>=0||/^[a-z]+:/i.test(n))return "画像「"+n+"」はファイル名だけを書く（フォルダやアドレスは使えない）";
+  if(!IMG_EXT.test(n))return "画像「"+n+"」はjpg・png・webp・gifのどれか";
+  return "";
+}
+function parseImages(s){
+  var list=[],bad=[];
+  String(s||"").split(/[、,，\s]+/).forEach(function(n){
+    n=n.trim();if(!n)return;
+    var w=checkImageName(n);if(w){bad.push(w+"（載せなかった）");return}
+    if(list.length>=IMG_MAX){bad.push("画像は1件に"+IMG_MAX+"枚まで（「"+n+"」は載せなかった）");return}
+    list.push(n);
+  });
+  return {list:list,bad:bad};
+}
 function parse(text){
   var out=[],bad=[];
   text=String(text||"").replace(/^\uFEFF/,"");
@@ -234,14 +280,17 @@ function parse(text){
     if(!dt.ok){bad.push({no:i+1,why:"日付の形が読めない（日付不明として載せた）"});dt={start:null,end:null}}
     var role=(f[3]||"").toUpperCase().replace(/[ＫＰＬｋｐｌ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0).toUpperCase()});
     if(role&&role!=="KP"&&role!=="PL"){bad.push({no:i+1,why:"KP/PLの欄は「KP」か「PL」"});role=""}
-    out.push({start:dt.start,end:dt.end,dateRaw:f[0]||"",name:nm.name,yomi:nm.yomi,sys:f[2]||"",role:role,form:f[4]||"",author:f[5]||"",note:f[6]||"",spoil:f.slice(7).join("｜").trim(),line:i+1,raw:raw});
+    var im=parseImages(f[8]);
+    im.bad.forEach(function(w){bad.push({no:i+1,why:w})});
+    if(f.length>9)bad.push({no:i+1,why:"欄が多すぎる（ネタバレ感想に「|」が入っているかも。9つめより後は読み飛ばした）"});
+    out.push({start:dt.start,end:dt.end,dateRaw:f[0]||"",name:nm.name,yomi:nm.yomi,sys:f[2]||"",role:role,form:f[4]||"",author:f[5]||"",note:f[6]||"",spoil:f[7]||"",images:im.list,imagesRaw:f[8]||"",line:i+1,raw:raw});
   });
   return {list:out,bad:bad};
 }
 
 var SRC="../kiroku.txt",DRAFT="tsuuka-kaku-draft";
 var $=function(i){return document.getElementById(i)};
-var F={d1:$("d1"),d2:$("d2"),name:$("name"),yomi:$("yomi"),sys:$("sys"),frm:$("frm"),author:$("author"),note:$("note"),spoil:$("spoil")};
+var F={d1:$("d1"),d2:$("d2"),name:$("name"),yomi:$("yomi"),sys:$("sys"),frm:$("frm"),author:$("author"),note:$("note"),spoil:$("spoil"),imgs:$("imgs")};
 var out=$("out"),copyBtn=$("copy"),copyMsg=$("copymsg"),errsEl=$("errs"),fixesEl=$("fixes"),modeEl=$("mode"),pick=$("pick"),pickWrap=$("pickwrap"),loadMsg=$("loadmsg"),form=$("form");
 var records=[],editing=null;
 var KANJI=/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3005-\u3007]/;
@@ -277,7 +326,10 @@ function build(){
   var name=clean(F.name.value,"シナリオ名",fixes,{noBrace:true});
   if(!name){errs.push("シナリオ名を入れてください。");F.name.setAttribute("aria-invalid","true")}
   var yomi=clean(F.yomi.value,"よみ",fixes,{noBrace:true});
-  var cols=[date,name+(yomi?"{"+yomi+"}":""),clean(F.sys.value,"システム",fixes),roleVal(),clean(F.frm.value,"形式",fixes),clean(F.author.value,"作者",fixes),clean(F.note.value,"ひとこと",fixes),clean(F.spoil.value,"ネタバレ感想",fixes,{keepPipe:true})];
+  var im=parseImages(clean(F.imgs.value,"画像の名前",fixes));
+  F.imgs.removeAttribute("aria-invalid");
+  if(im.bad.length){im.bad.forEach(function(w){errs.push(w.replace(/（載せなかった）$/,"")+"。")});F.imgs.setAttribute("aria-invalid","true")}
+  var cols=[date,name+(yomi?"{"+yomi+"}":""),clean(F.sys.value,"システム",fixes),roleVal(),clean(F.frm.value,"形式",fixes),clean(F.author.value,"作者",fixes),clean(F.note.value,"ひとこと",fixes),clean(F.spoil.value,"ネタバレ感想",fixes),im.list.join("、")];
   while(cols.length>2&&!cols[cols.length-1])cols.pop();
   var line=cols.join(" | ").trim();
   // 先頭に「#」が来ると読み飛ばされるので防ぐ（日付が空で名前が#から始まるとき）
@@ -317,7 +369,7 @@ function setFields(r){
   F.d2.value=r&&r.end&&r.start&&r.end.key!==r.start.key?isoDay(r.end):"";
   F.name.value=r?r.name:"";F.yomi.value=r?r.yomi:"";F.sys.value=r?r.sys:"";
   setRole(r?r.role:"PL");
-  F.frm.value=r?r.form:"";F.author.value=r?r.author:"";F.note.value=r?r.note:"";F.spoil.value=r?r.spoil:"";
+  F.frm.value=r?r.form:"";F.author.value=r?r.author:"";F.note.value=r?r.note:"";F.spoil.value=r?r.spoil:"";F.imgs.value=r?r.imagesRaw:"";
 }
 function choose(idx){
   var r=records[idx];
@@ -415,6 +467,101 @@ function load(){
     if(pendingEdit){pendingEdit=null;editing=null;build()}
   });
 }
+
+// ── この端末に印をつける（通過記録のページに「記録を書く」の入口が出る） ──
+var MARK="tsuuka-kaku-mine",mineEl=$("mine");
+function setMark(on){
+  try{if(on)localStorage.setItem(MARK,"1");else localStorage.removeItem(MARK);return true}catch(e){return false}
+}
+function renderMine(on,ok){
+  mineEl.textContent="";
+  if(!ok){mineEl.textContent="この端末では印をつけられませんでした（プライベートブラウズなど）。このページはブックマークから開いてください。";return}
+  var b=el("button");b.type="button";
+  if(on){
+    mineEl.appendChild(document.createTextNode("この端末では、通過記録のページの下に「記録を書く」の入口が出ます。"));
+    b.textContent="この端末の印を外す";b.addEventListener("click",function(){renderMine(false,setMark(false))});
+  }else{
+    mineEl.appendChild(document.createTextNode("この端末の印を外しました。通過記録のページに入口は出ません。"));
+    b.textContent="印をつけ直す";b.addEventListener("click",function(){renderMine(true,setMark(true))});
+  }
+  mineEl.appendChild(b);
+}
+renderMine(true,setMark(true));
+
+// ── 写真を軽くする（長い辺1600px、だいたい600KB以下） ──
+var photo=$("photo"),photoMsg=$("photomsg"),photoOut=$("photoout"),photoPrev=$("photoprev"),photoSave=$("photosave"),photoShare=$("photoshare");
+var MAX_SIDE=1600,MAX_BYTES=600*1024,lastUrl=null,lastFile=null;
+function pmsg(t,ng){photoMsg.textContent=t;photoMsg.className="photomsg"+(ng?" ng":"")}
+function kb(n){return n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round(n/1024))+"KB"}
+function rand4(){var s="";for(var i=0;i<4;i++)s+="0123456789abcdef".charAt(Math.floor(Math.random()*16));return s}
+function imgName(ext){
+  var d=F.d1.value&&parseDay(F.d1.value)?F.d1.value:"";
+  if(!d){var t=new Date();d=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())}
+  return d+"-"+rand4()+"."+ext;
+}
+function toBlob(cv,type,q){return new Promise(function(res){try{cv.toBlob(function(b){res(b)},type,q)}catch(e){res(null)}})}
+function shrink(file){
+  return new Promise(function(res,rej){
+    var url;try{url=URL.createObjectURL(file)}catch(e){rej("cannot");return}
+    var im=new Image();
+    im.onload=function(){res({im:im,url:url})};
+    im.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){}rej("decode")};
+    im.src=url;
+  }).then(function(o){
+    var w=o.im.naturalWidth,h=o.im.naturalHeight;
+    try{URL.revokeObjectURL(o.url)}catch(e){}
+    if(!w||!h)throw "decode";
+    var sc=Math.min(1,MAX_SIDE/Math.max(w,h)),cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+    var cv=document.createElement("canvas");cv.width=cw;cv.height=ch;
+    var cx=cv.getContext&&cv.getContext("2d");if(!cx||!cv.toBlob)throw "cannot";
+    var png=/png$/i.test(file.type);
+    function jpeg(){
+      cx.globalCompositeOperation="destination-over";cx.fillStyle="#241b14";cx.fillRect(0,0,cw,ch);
+      var qs=[0.86,0.78,0.7,0.62,0.55],i=0;
+      function next(){
+        return toBlob(cv,"image/jpeg",qs[i]).then(function(b){
+          if(!b)throw "cannot";
+          if(b.size<=MAX_BYTES||i===qs.length-1)return {blob:b,ext:"jpg",w:cw,h:ch,filled:png};
+          i++;return next();
+        });
+      }
+      return next();
+    }
+    cx.drawImage(o.im,0,0,cw,ch);
+    if(png)return toBlob(cv,"image/png").then(function(b){if(b&&b.size<=MAX_BYTES*1.5)return {blob:b,ext:"png",w:cw,h:ch};return jpeg()});
+    return jpeg();
+  });
+}
+function addImageName(n){
+  var cur=parseImages(F.imgs.value).list;
+  if(cur.length>=IMG_MAX)return false;
+  cur.push(n);F.imgs.value=cur.join("、");build();return true;
+}
+photo.addEventListener("change",function(){
+  var file=photo.files&&photo.files[0];
+  photoOut.hidden=true;
+  if(!file)return;
+  if(file.type&&!/^image\//.test(file.type)){pmsg("画像のファイルを選んでください。",true);photo.value="";return}
+  pmsg("軽くしています…");
+  shrink(file).then(function(r){
+    var name=imgName(r.ext);
+    if(lastUrl){try{URL.revokeObjectURL(lastUrl)}catch(e){}}
+    lastUrl=URL.createObjectURL(r.blob);
+    try{lastFile=new File([r.blob],name,{type:r.blob.type})}catch(e){lastFile=null}
+    photoPrev.src=lastUrl;photoSave.href=lastUrl;photoSave.setAttribute("download",name);
+    photoShare.hidden=!(lastFile&&navigator.canShare&&navigator.share&&(function(){try{return navigator.canShare({files:[lastFile]})}catch(e){return false}})());
+    photoOut.hidden=false;
+    var added=addImageName(name);
+    pmsg("「"+name+"」にしました（"+kb(file.size)+" → "+kb(r.blob.size)+"、"+r.w+"×"+r.h+"）。"+(r.filled?"透明なところは暗い色で埋めました。":"")+(r.blob.size>MAX_BYTES?"まだ少し重めです。":"")+(added?"画像の名前の欄に入れました。":"画像はもう3枚なので、名前の欄には入れていません。")+"「画像を保存」してから、GitHubに上げてください。");
+  }).catch(function(why){
+    pmsg(why==="decode"?"この写真は読み込めませんでした。JPEGかPNGの写真を選んでください（iPhoneの写真はSafariなら読めます）。":"このブラウザでは写真を軽くできません。画像をそのまま上げることもできますが、重いとページが遅くなります。",true);
+  }).then(function(){photo.value=""});
+});
+photoShare.addEventListener("click",function(){
+  if(!lastFile)return;
+  try{navigator.share({files:[lastFile]}).catch(function(e){if(e&&e.name!=="AbortError")pmsg("共有できませんでした。「画像を保存」を使ってください。",true)})}
+  catch(e){pmsg("共有できませんでした。「画像を保存」を使ってください。",true)}
+});
 
 Object.keys(F).forEach(function(k){F[k].addEventListener("input",build);F[k].addEventListener("change",build)});
 var rs=document.getElementsByName("role");for(var i=0;i<rs.length;i++)rs[i].addEventListener("change",build);
