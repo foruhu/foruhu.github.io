@@ -37,7 +37,7 @@ aside{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:14px}
 main{flex:999 1 500px;min-width:0;display:flex;flex-direction:column;gap:18px}
 .menu{border:1px solid var(--frame);background:var(--panel);padding:8px 10px}
 .menu ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 8px}
-.menu li{flex:1 1 150px}
+.menu li{flex:1 1 100px}
 .menu a{display:flex;align-items:center;gap:10px;padding:6px 4px;text-decoration:none}
 .menu b{display:block;font-family:var(--dot);font-weight:400;font-size:16px;text-decoration:underline}
 .menu small{display:block;font-size:12px;color:var(--sub)}
@@ -54,7 +54,8 @@ h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--do
 .box li:last-child{margin-bottom:0}
 .box li a,.box li .sealed{font-weight:700}
 .read{font-size:12px;color:var(--sub)}
-.tag{font-size:12px;color:var(--tag)}
+.tag{font-size:12px;color:var(--tag);white-space:nowrap}
+.hd span{display:inline-block}
 .desc{display:block;margin-left:1em;font-size:14px;line-height:1.7;color:#cfcdc5}
 .sealed{color:var(--bright)}
 .seal-mark{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--tag);font-family:var(--dot);font-size:12px;color:var(--tag)}
@@ -117,7 +118,7 @@ footer{padding-top:8px;border-top:1px solid var(--frame);font-size:13px;color:#8
 
 <div class="boxes">
 <section class="box wide" id="c1" aria-labelledby="h1c">
-<h2 id="h1c"><img class="px" src="img/die.png" alt="" width="32" height="32">第壱章　禁術目録《ツール》</h2>
+<h2 id="h1c"><img class="px" src="img/die.png" alt="" width="32" height="32"><span class="hd"><span>第壱章</span>　<span>禁術目録《ツール》</span></span></h2>
 <ul>
 <li><a href="https://foruhu.github.io/doll-sekkeizukan/">ドール設計図館</a> <span class="read">（ドール・ブループリント）</span> <span class="tag">[ネクロニカ]</span><span class="desc">ネクロニカのキャラシ作成を手伝うサイト</span></li>
 <li><a href="tegoma/">手駒標本館</a> <span class="read">（スペシメン）</span> <span class="tag">[ネクロニカ]</span><span class="desc">NC用。手駒と悪意点をまとめて管理</span></li>
@@ -126,14 +127,14 @@ footer{padding-top:8px;border-top:1px solid var(--frame);font-size:13px;color:#8
 </section>
 
 <section class="box" id="c2" aria-labelledby="h2c">
-<h2 id="h2c"><img class="px spin" src="img/magic_circle.png" alt="" width="32" height="32">第弐章　断章《シナリオ》</h2>
+<h2 id="h2c"><img class="px spin" src="img/magic_circle.png" alt="" width="32" height="32"><span class="hd"><span>第弐章</span>　<span>断章《シナリオ》</span></span></h2>
 <ul>
 <li><span class="sealed">放課後オカルト部、出動！</span><span class="seal-mark">封印中</span> <span class="tag">[BOOTH]</span><span class="desc">パルプクトゥルフ初心者向け・現代日本の学園もの</span></li>
 </ul>
 </section>
 
 <section class="box" id="c3" aria-labelledby="h3c">
-<h2 id="h3c"><img class="px" src="img/rulebook.png" alt="" width="32" height="32">第参章　通過記録《ログ》</h2>
+<h2 id="h3c"><img class="px" src="img/rulebook.png" alt="" width="32" height="32"><span class="hd"><span>第参章</span>　<span>通過記録《ログ》</span></span></h2>
 <ul>
 <li><a href="tsuuka/">渡り歩きし物語</a> <span class="tag">[TRPG・マダミス]</span><span class="desc">遊んだTRPGとマダミスの記録。システムやKP/PLで絞り込める</span></li>
 </ul>
