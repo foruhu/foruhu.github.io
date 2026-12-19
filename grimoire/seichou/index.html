@@ -53,10 +53,10 @@ pre.lst{white-space:pre-wrap;word-break:break-all;background:var(--card);border:
 .pick{margin:0 0 12px}
 .pick .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 /* ホームへ戻る札（狐狼の紋つき）。行き先は札の href を書き換える */
-.hb{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px 0 7px;border:1px solid var(--line);border-radius:18px;color:var(--sub);background:transparent;font-size:13px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;flex:none}
-.hb:hover{text-decoration:underline}
-.hb:focus-visible{outline:2px solid var(--sub);outline-offset:2px}
-.hb svg{width:18px;height:20px;flex:none}
+.hb{display:inline-flex;align-items:center;gap:6px;min-height:36px;box-sizing:border-box;padding:0 10px 0 6px;border:2px solid #4a5277;border-radius:0;box-shadow:inset 0 0 0 1px #0e1120;background:#10131f;color:#9db4ff;font-family:"DotGothic16",monospace;font-size:13px;font-weight:400;line-height:1;text-decoration:none;white-space:nowrap;flex:none}
+.hb:hover{color:#f3f1ea}
+.hb:focus-visible{outline:2px solid #9db4ff;outline-offset:2px}
+.hb img{display:block;width:20px;height:20px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .home{display:inline-block;color:var(--sub);font-size:13px;text-decoration:none;padding:4px 0}
 .home:hover{text-decoration:underline}
 .top{margin:0 0 6px}
@@ -64,10 +64,11 @@ pre.lst{white-space:pre-wrap;word-break:break-all;background:var(--card);border:
 .foot small{display:block;color:var(--sub);font-size:12px;margin-top:6px}
 .alert{background:var(--card);border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:10px 12px;font-size:13px;margin:0 0 14px}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;text=%E2%80%B9%20%E3%83%9B%E3%83%BC%E3%83%A0&amp;display=swap">
 </head>
 <body>
 <main>
-<p class="top"><a class="hb" data-home-tag href="../" aria-label="狐狼魔導書のホームへ"><svg width="18" height="20" viewBox="-50 -64 100 108" aria-hidden="true" focusable="false"><polygon points="0,-22 -8,-20 -30,-60 -36,-12 -42,6 -26,20 -10,30 0,40" fill="#f0a04b"/><polygon points="0,-22 8,-20 27,-50 37,-12 47,2 39,7 45,15 36,19 40,25 22,28 10,32 0,40" fill="#8f99b0"/><polygon points="-11,-19 -27,-48 -30,-17" fill="#ffe1b8"/><polygon points="11,-19 25,-41 31,-15" fill="#cdd3e2" fill-opacity=".8"/><polygon points="-34,2 -14,8 -6,30 -22,18" fill="#ffe1b8"/><polygon points="-24,-2 -10,2 -22,4" fill="#121019"/><polygon points="24,-2 10,2 22,4" fill="#121019"/><polygon points="-5,32 5,32 0,40" fill="#121019"/></svg><span>‹ ホーム</span></a></p>
+<p class="top"><a class="hb" data-home-tag href="../" aria-label="狐狼魔導書のホームへ"><img src="../img/fox.png" alt="" width="20" height="20"><span>‹ ホーム</span></a></p>
 <h1>成長チェック抽出</h1>
 <p class="lead">クトゥルフ神話TRPG（6版・7版・パルプ）のココフォリアのログから、技能ロールに成功したものをキャラクターごとに一覧にします。ログはこの画面の中だけで処理され、どこにも送信されません。</p>
 
