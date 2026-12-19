@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通過記録 | 狐狼魔導書</title>
+<meta name="description" content="狐狼（フォルフ）が遊んだTRPGシナリオの通過記録です。クトゥルフ神話TRPG、パルプクトゥルフ、ネクロニカ、エモクロアなど。">
+<meta name="theme-color" content="#0b0907">
+<link rel="canonical" href="https://foruhu.github.io/grimoire/tsuuka/">
+<link rel="icon" href="../emblem.svg" type="image/svg+xml">
+<style>
+:root{--desk:#0b0907;--paper:#241b14;--paper2:#2c2219;--ink:#eadfc8;--faded:#b3a58c;--red:#b5413a;--gold:#c9a45c;--fox:#f0a04b;--wolf:#a9b5cc;--line:#5a4733;
+--mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","IPAMincho",serif;
+--gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+--latin:"Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk) radial-gradient(ellipse at 50% 30%,#2a1c14 0,transparent 70%);color:var(--ink);font-family:var(--mincho);line-height:1.75;min-height:100vh}
+a{color:inherit}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:var(--paper);padding:6px 10px;z-index:9}
+.book{max-width:820px;margin:0 auto;padding:12px 8px 20px}
+.spread{position:relative;border-radius:6px;background:#3b2414;padding:7px;box-shadow:0 10px 40px #000c,inset 0 0 0 1px #6b4527}
+.page{position:relative;background:var(--paper);background-image:radial-gradient(ellipse at 50% 30%,var(--paper2) 0,var(--paper) 60%,#140e0a 100%),repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 5px);box-shadow:inset 0 0 40px #000a,inset 0 0 6px #000;padding:40px 22px 46px;overflow:hidden;min-height:70vh}
+.cn{position:absolute;width:44px;height:44px;opacity:.9}
+.cn.tl{left:8px;top:8px}.cn.tr{right:8px;top:8px;transform:scaleX(-1)}.cn.bl{left:8px;bottom:8px;transform:scaleY(-1)}.cn.br{right:8px;bottom:8px;transform:scale(-1)}
+.folio{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-family:var(--latin);font-size:11px;letter-spacing:.3em;color:var(--faded)}
+header{text-align:center;margin-top:6px}
+.la{display:block;font-family:var(--latin);font-style:italic;font-size:11px;letter-spacing:.4em;color:var(--gold)}
+h1{margin:2px 0 0;font-size:24px;letter-spacing:.12em;line-height:1.5;font-weight:700}
+h1 .no{color:var(--red)}
+h1 .fire{width:13px;vertical-align:middle;margin-right:6px}
+.rule{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--red);font-size:11px;margin:10px auto;max-width:240px}
+.rule span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.lead{margin:0 auto;max-width:24em;font-size:13.5px;line-height:2;text-align:center}
+.count{display:flex;justify-content:center;gap:18px;margin:14px 0 4px;font-family:var(--gothic);font-size:12px;color:var(--faded)}
+.count b{display:block;font-family:var(--latin);font-size:22px;color:var(--ink);font-weight:400;line-height:1.2;text-align:center}
+.count .kp b{color:var(--red)}
+/* 絞り込み */
+.filters{margin:16px 0 4px;font-family:var(--gothic)}
+.frow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+.frow button{font:inherit;font-size:12px;color:var(--faded);background:transparent;border:1px solid var(--line);border-radius:2px;padding:3px 10px;cursor:pointer;line-height:1.5}
+.frow button:hover{color:var(--ink);border-color:var(--gold)}
+.frow button[aria-pressed="true"]{color:#1a120c;background:var(--gold);border-color:var(--gold)}
+.frow button:focus-visible{outline:1px solid var(--fox);outline-offset:2px}
+.frow button small{font-size:10.5px;opacity:.75;margin-left:3px}
+/* 記録 */
+.year{margin:22px 0 4px;font-size:15px;letter-spacing:.15em;color:var(--red);display:flex;align-items:center;gap:10px}
+.year::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.year small{font-family:var(--gothic);font-size:11px;letter-spacing:0;color:var(--faded)}
+.logs{list-style:none;margin:0;padding:0}
+.log{padding:10px 4px 10px 0;border-bottom:1px dashed var(--line)}
+.log .d{font-family:var(--latin);font-size:12px;color:var(--faded);letter-spacing:.05em}
+.log .t{display:block;font-size:16.5px;font-weight:700;line-height:1.5;margin:1px 0 3px;word-break:break-word}
+.tags{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-family:var(--gothic);font-size:10.5px}
+.tag{padding:0 7px;border:1px solid var(--line);color:var(--gold);line-height:17px}
+.tag.kp{border-color:var(--red);color:#e08a83}
+.tag.pl{border-color:#6f7a8e;color:var(--wolf)}
+.by{font-family:var(--gothic);font-size:11.5px;color:var(--faded)}
+.note{margin:5px 0 0;font-family:var(--gothic);font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+details.spoil{margin-top:6px;font-family:var(--gothic);font-size:13px}
+details.spoil summary{cursor:pointer;color:var(--red);font-size:12px;list-style:none;display:inline-block;border:1px solid var(--red);border-radius:2px;padding:0 8px;transform:rotate(-2deg)}
+details.spoil summary::-webkit-details-marker{display:none}
+details.spoil summary:focus-visible{outline:1px solid var(--fox);outline-offset:2px}
+details.spoil[open] summary{transform:none}
+details.spoil p{margin:6px 0 0;padding:6px 10px;border-left:2px solid var(--red);background:#00000033;white-space:pre-wrap;word-break:break-word;line-height:1.7}
+.msg{margin:28px auto;max-width:26em;text-align:center;font-size:14px;line-height:2}
+.msg .sub{display:block;font-family:var(--gothic);font-size:12px;color:var(--faded)}
+.msg button{margin-top:10px;font:inherit;font-family:var(--gothic);font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--gold);padding:4px 14px;cursor:pointer}
+.warn{margin:24px 0 0;padding:8px 12px;border:1px dashed var(--line);font-family:var(--gothic);font-size:11.5px;color:var(--faded);line-height:1.7}
+.warn ul{margin:4px 0 0;padding-left:1.2em}
+.colophon{margin-top:26px;text-align:center;font-family:var(--latin);letter-spacing:.25em;font-size:11px;color:var(--faded)}
+@media (min-width:880px){
+ .book{padding:40px 24px}
+ .spread{padding:10px}
+ .page{padding:56px 56px 52px}
+ h1{font-size:28px}
+ .log{display:grid;grid-template-columns:170px 1fr;column-gap:16px;padding:12px 4px}
+ .log .d{padding-top:4px}
+ .log .body{min-width:0}
+}
+.hb{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px 0 7px;border:1px solid var(--line);border-radius:18px;color:var(--faded);background:transparent;font-size:13px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;flex:none;position:relative;z-index:1}
+.hb:hover{text-decoration:underline}
+.hb:focus-visible{outline:2px solid var(--faded);outline-offset:2px}
+.hb svg{width:18px;height:20px;flex:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#logs">記録へ</a>
+<div class="book"><div class="spread">
+<main class="page"><svg class="cn tl" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg><svg class="cn tr" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg><svg class="cn bl" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg><svg class="cn br" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2"><path d="M2,58 V2 H58"/><path d="M8,58 V8 H58" stroke-width=".6"/><path d="M8,30 C18,30 22,22 22,14 C22,10 18,8 14,10 C11,12 12,16 15,16"/><path d="M30,8 C30,18 22,22 14,22"/></g><rect x="11" y="11" width="6" height="6" transform="rotate(45 14 14)" fill="#a8322f"/></svg>
+<a class="hb" data-home-tag href="../" aria-label="狐狼魔導書のホームへ"><svg width="18" height="20" viewBox="-50 -64 100 108" aria-hidden="true" focusable="false"><polygon points="0,-22 -8,-20 -30,-60 -36,-12 -42,6 -26,20 -10,30 0,40" fill="#f0a04b"/><polygon points="0,-22 8,-20 27,-50 37,-12 47,2 39,7 45,15 36,19 40,25 22,28 10,32 0,40" fill="#8f99b0"/><polygon points="-11,-19 -27,-48 -30,-17" fill="#ffe1b8"/><polygon points="11,-19 25,-41 31,-15" fill="#cdd3e2" fill-opacity=".8"/><polygon points="-34,2 -14,8 -6,30 -22,18" fill="#ffe1b8"/><polygon points="-24,-2 -10,2 -22,4" fill="#121019"/><polygon points="24,-2 10,2 22,4" fill="#121019"/><polygon points="-5,32 5,32 0,40" fill="#121019"/></svg><span>‹ ホーム</span></a>
+<header>
+<span class="la" aria-hidden="true">CHRONICA</span>
+<h1><svg class="fire" viewBox="-10 -15 20 30" aria-hidden="true"><path fill="#8fd3ff" d="M0,-14 C6,-6 9,0 9,5 C9,11 4,14 0,14 C-4,14 -9,11 -9,5 C-9,0 -4,-4 -2,-9 C-1,-5 1,-3 2,-2 C3,-6 2,-10 0,-14 Z"/></svg><span class="no">第参章</span>　通過記録《ログ》</h1>
+<div class="rule" aria-hidden="true"><span></span>✦<span></span></div>
+<p class="lead">此の頁に記すは、狐狼が渡り歩きし物語の跡なり。</p>
+<div class="count" id="count" hidden></div>
+</header>
+<div class="filters" id="filters" hidden>
+<div class="frow" id="f-sys" role="group" aria-label="システムで絞り込む"></div>
+<div class="frow" id="f-role" role="group" aria-label="KPかPLかで絞り込む"></div>
+</div>
+<div id="logs" aria-live="polite"><p class="msg">記録の書を開いています…</p></div>
+<noscript><p class="msg">この頁を読むには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+<div id="warn"></div>
+<footer class="colophon">© 狐狼</footer>
+<span class="folio" aria-hidden="true">— III —</span>
+</main>
+</div></div>
+<script>
+(function(){
+"use strict";
+var FILE="kiroku.txt";
+var logsEl=document.getElementById("logs"),warnEl=document.getElementById("warn"),countEl=document.getElementById("count"),filtersEl=document.getElementById("filters"),fSys=document.getElementById("f-sys"),fRole=document.getElementById("f-role");
+var records=[],state={sys:"",role:""};
+
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+// 日付「2025-03-01」「2025/3/1」「2025-03-01~2025-04-08」を読む。読めなければ null
+function parseDay(s){
+  var m=/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s.trim());
+  if(!m)return null;
+  var y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return {y:y,m:mo,d:d,key:y*10000+mo*100+d};
+}
+function parseDate(s){
+  s=(s||"").trim();
+  if(!s)return {ok:true,start:null,end:null};
+  var parts=s.split(/\s*[~〜～]\s*/);
+  if(parts.length>2)return {ok:false};
+  var a=parseDay(parts[0]);if(!a)return {ok:false};
+  var b=null;
+  if(parts.length===2&&parts[1]){b=parseDay(parts[1]);if(!b||b.key<a.key)return {ok:false}}
+  return {ok:true,start:a,end:b};
+}
+function pad(n){return (n<10?"0":"")+n}
+function fmtDate(r){
+  if(!r.start)return "日付不明";
+  var a=r.start,s=a.y+"."+pad(a.m)+"."+pad(a.d);
+  if(r.end&&r.end.key!==a.key){var b=r.end;s+=" – "+(b.y!==a.y?b.y+".":"")+pad(b.m)+"."+pad(b.d)}
+  return s;
+}
+
+function parse(text){
+  var out=[],bad=[];
+  text=text.replace(/^\uFEFF/,"");
+  text.split(/\r\n|\r|\n/).forEach(function(line,i){
+    var raw=line.trim();
+    if(!raw||raw.charAt(0)==="#"||raw.charAt(0)==="＃")return;
+    var f=raw.split(/[|｜]/).map(function(x){return x.trim()});
+    var name=f[1]||"";
+    if(!name){bad.push({no:i+1,why:"シナリオ名がない"});return}
+    var dt=parseDate(f[0]);
+    if(!dt.ok){bad.push({no:i+1,why:"日付の形が読めない（日付不明として載せた）"});dt={start:null,end:null}}
+    var role=(f[3]||"").toUpperCase().replace(/[ＫＰＬ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)});
+    if(role&&role!=="KP"&&role!=="PL"){bad.push({no:i+1,why:"KP/PLの欄は「KP」か「PL」"});role=""}
+    out.push({start:dt.start,end:dt.end,name:name,sys:f[2]||"",role:role,form:f[4]||"",author:f[5]||"",note:f[6]||"",spoil:f.slice(7).join("｜").trim(),line:i+1});
+  });
+  return {list:out,bad:bad};
+}
+
+function makeBtn(label,n,pressed,onClick){
+  var b=el("button");b.type="button";b.textContent=label;
+  if(n!=null){var s=el("small",null,String(n));b.appendChild(s)}
+  b.setAttribute("aria-pressed",pressed?"true":"false");
+  b.addEventListener("click",onClick);return b;
+}
+function buildFilters(){
+  var sysCount={},roleCount={KP:0,PL:0};
+  records.forEach(function(r){if(r.sys)sysCount[r.sys]=(sysCount[r.sys]||0)+1;if(r.role)roleCount[r.role]++});
+  fSys.textContent="";fRole.textContent="";
+  fSys.appendChild(makeBtn("すべて",null,state.sys==="",function(){state.sys="";update()}));
+  Object.keys(sysCount).sort(function(a,b){return sysCount[b]-sysCount[a]||a.localeCompare(b,"ja")}).forEach(function(k){
+    fSys.appendChild(makeBtn(k,sysCount[k],state.sys===k,function(){state.sys=(state.sys===k?"":k);update()}));
+  });
+  fRole.appendChild(makeBtn("KP・PL",null,state.role==="",function(){state.role="";update()}));
+  ["KP","PL"].forEach(function(k){if(roleCount[k])fRole.appendChild(makeBtn(k,roleCount[k],state.role===k,function(){state.role=(state.role===k?"":k);update()}))});
+  filtersEl.hidden=Object.keys(sysCount).length<2&&!(roleCount.KP&&roleCount.PL);
+}
+function renderCount(){
+  var kp=0,pl=0;records.forEach(function(r){if(r.role==="KP")kp++;else if(r.role==="PL")pl++});
+  countEl.textContent="";
+  [["通過",records.length,""],["KP",kp,"kp"],["PL",pl,""]].forEach(function(c){
+    var d=el("div",c[2]);d.appendChild(el("b",null,String(c[1])));d.appendChild(document.createTextNode(c[0]));countEl.appendChild(d);
+  });
+  countEl.hidden=false;
+}
+function renderLog(r){
+  var li=el("li","log");
+  li.appendChild(el("div","d",fmtDate(r)));
+  var body=el("div","body");
+  body.appendChild(el("span","t",r.name));
+  var tags=el("div","tags");
+  if(r.sys)tags.appendChild(el("span","tag",r.sys));
+  if(r.role)tags.appendChild(el("span","tag "+r.role.toLowerCase(),r.role));
+  if(r.form)tags.appendChild(el("span","tag",r.form));
+  if(r.author)tags.appendChild(el("span","by","作："+r.author));
+  body.appendChild(tags);
+  if(r.note)body.appendChild(el("p","note",r.note));
+  if(r.spoil){var dd=el("details","spoil");dd.appendChild(el("summary",null,"封じられた感想（ネタバレ）"));dd.appendChild(el("p",null,r.spoil));body.appendChild(dd)}
+  li.appendChild(body);return li;
+}
+function update(){
+  buildFilters();
+  var list=records.filter(function(r){return (!state.sys||r.sys===state.sys)&&(!state.role||r.role===state.role)});
+  list.sort(function(a,b){
+    var ak=a.start?a.start.key:-1,bk=b.start?b.start.key:-1;
+    return bk-ak||b.line-a.line;
+  });
+  logsEl.textContent="";
+  if(!list.length){logsEl.appendChild(el("p","msg",records.length?"この条件の記録はまだない。":"まだ記録は綴られていない。"));return}
+  var groups=[],cur=null;
+  list.forEach(function(r){
+    var y=r.start?String(r.start.y):"日付不明";
+    if(!cur||cur.y!==y){cur={y:y,items:[]};groups.push(cur)}
+    cur.items.push(r);
+  });
+  groups.forEach(function(g){
+    var h=el("h2","year",g.y==="日付不明"?g.y:g.y+"年");h.appendChild(el("small",null,g.items.length+"件"));
+    logsEl.appendChild(h);
+    var ul=el("ul","logs");g.items.forEach(function(r){ul.appendChild(renderLog(r))});logsEl.appendChild(ul);
+  });
+}
+function showWarn(bad){
+  warnEl.textContent="";if(!bad.length)return;
+  var box=el("div","warn");box.appendChild(document.createTextNode("記録の書（"+FILE+"）に、うまく読めない行がありました。"));
+  var ul=el("ul");bad.slice(0,20).forEach(function(b){ul.appendChild(el("li",null,b.no+"行目："+b.why))});
+  if(bad.length>20)ul.appendChild(el("li",null,"ほか"+(bad.length-20)+"行"));
+  box.appendChild(ul);warnEl.appendChild(box);
+}
+function showError(detail){
+  logsEl.textContent="";
+  var p=el("p","msg","記録の書を開けなかった。");
+  p.appendChild(el("span","sub",detail));
+  var b=el("button",null,"もう一度開く");b.type="button";b.addEventListener("click",load);p.appendChild(b);
+  logsEl.appendChild(p);
+}
+function load(){
+  logsEl.textContent="";logsEl.appendChild(el("p","msg","記録の書を開いています…"));
+  if(location.protocol==="file:"){showError("パソコンで直接ファイルを開いたときは読めません。サイトに置いてから開いてください。");return}
+  if(!window.fetch){showError("このブラウザでは読み込めません。新しいブラウザで開いてください。");return}
+  var done=false,timer=setTimeout(function(){if(!done){done=true;showError("時間がかかりすぎています。通信の具合を確かめて、もう一度開いてください。")}},15000);
+  fetch(FILE,{cache:"no-cache"}).then(function(res){
+    if(!res.ok)throw new Error(res.status===404?"記録の書（"+FILE+"）が見つかりません。":"読み込みに失敗しました（"+res.status+"）。");
+    return res.text();
+  }).then(function(text){
+    if(done)return;done=true;clearTimeout(timer);
+    var r=parse(text);records=r.list;
+    renderCount();update();showWarn(r.bad);
+  }).catch(function(e){
+    if(done)return;done=true;clearTimeout(timer);
+    showError(e&&e.message&&/記録の書|読み込み/.test(e.message)?e.message:"通信の具合を確かめて、もう一度開いてください。");
+  });
+}
+load();
+})();
+</script>
+</body>
+</html>
