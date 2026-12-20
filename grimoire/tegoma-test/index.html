@@ -686,14 +686,12 @@ function settingsPanel(){
   return `<details class="panel" data-keep="setOpen" ${ui.setOpen?"open":""}><summary>ココフォリアに出すときの設定</summary>
    <label class="chk"><input type="checkbox" id="set-hide" data-set="hide" ${SET.hide?"checked":""}>駒のステータスを隠す（プレイヤーに数値を見せない）</label>
    <label class="chk"><input type="checkbox" id="set-desc" data-set="desc" ${SET.desc?"checked":""}>説明文を駒のメモの最後に入れる</label>
-   <label class="chk"><input type="checkbox" id="set-rule" data-set="rule" ${SET.rule?"checked":""}>種別のルール（受けるダメージなど）を駒のメモに入れる</label>
-   ${SET.rule&&!hasRules()?`<p class="hint">ルール資料を読み込むまでは、駒のメモに種別のルールは入りません。</p>`:""}</details>`;
+   ${hasRules()?`<label class="chk"><input type="checkbox" id="set-rule" data-set="rule" ${SET.rule?"checked":""}>種別のルール（受けるダメージなど）を駒のメモに入れる</label>`:""}</details>`;
 }
 const ruleFileBtn=lab=>`<label class="btn sm filebtn">${lab}<input type="file" id="rulefile" accept=".json,.txt,application/json,text/plain"></label>`;
 function rulesPanel(){
-  if(!hasRules())return `<details class="panel" data-keep="ruleOpen" ${ui.ruleOpen?"open":""}><summary>手駒のルール早見</summary>
-   <p class="hint">ルール資料が読み込まれていません。手元のルール資料ファイル（tegoma-rules.json）を読み込むと、ルール早見・手駒専用パーツ・駒のメモのルールが出ます。読み込んだ資料はこのブラウザに保存され、バックアップにも入ります。</p>
-   <div class="row">${ruleFileBtn("ルール資料を読み込む")}</div>${ui.ruleMsg?`<p class="hint">${esc(ui.ruleMsg)}</p>`:""}</details>`;
+  // ルール資料を読み込んでいないブラウザには、欄そのものを出さない（読み込みはバックアップの「ファイルから読み込む」から）
+  if(!hasRules())return "";
   return `<details class="panel" data-keep="ruleOpen" ${ui.ruleOpen?"open":""}><summary>手駒のルール早見</summary>
    ${RINTRO?`<p class="hint">${esc(RINTRO)}</p>`:""}
    ${Object.keys(KINDS).map(k=>`<div><b>${KINDS[k]}</b>${ruleList(k)}</div>`).join("")}
@@ -716,7 +714,7 @@ function backupPanel(){
    <p class="hint"><b>${esc(bkText())}</b></p>
    <div class="row"><button class="btn sm" data-act="exportall">全シナリオと図鑑をコピー</button><button class="btn sm" data-act="exportfile">ファイルに書き出す</button></div>
    <p class="hint">データはこのブラウザの中にだけ保存されます。ブラウザのデータを消すと消えるので、ときどき「ファイルに書き出す」で控えを取ってください。</p>
-   <div class="row"><label class="btn sm filebtn">ファイルから読み込む<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain"></label><span class="hint">選ぶと下の欄に入ります。ルール資料ファイルもここから読み込めます</span></div>
+   <div class="row"><label class="btn sm filebtn">ファイルから読み込む<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain"></label><span class="hint">選ぶと下の欄に入ります</span></div>
    <label class="f">読み込む文字を貼り付け<textarea id="imp" rows="3" style="font-size:13px">${esc(ui.importText)}</textarea></label>
    <div class="row"><button class="btn sm" data-act="import">${ui.armed==="import"?"もう一度押すと追加します":"読み込んで追加"}</button><span class="hint">${esc(ui.importMsg)}</span></div></details>`;
 }
@@ -883,10 +881,9 @@ function partsPanel(p){
    <h2>パーツを足す</h2>
    <p class="hint">押すとマニューバに加わり、分類も自動で入ります。名前や効果はあとから書き換えられます（例：「こぶし」を「錆びた爪」に）。</p>
    <div class="parts">${LOCS.map(l=>`<div class="pl"><span>${l}</span><div class="row">${PARTS[l].map(([n],k)=>`<button class="btn sm" data-act="addpart" data-l="${l}" data-k="${k}">${n}<span class="hint num"> ${fmt(CLSV[l+":"+n]*(p.kind==="legion"?2:1))}</span></button>`).join("")}</div></div>`).join("")}</div>
-   <details data-keep="exOpen" ${ui.exOpen?"open":""}><summary class="hint" style="cursor:pointer">手駒専用パーツ（悪意2）</summary>
-    ${EXCLUSIVE.length?`<div class="row" style="margin-top:6px">${EXCLUSIVE.map(([n],k)=>`<button class="btn sm" data-act="addex" data-k="${k}">${esc(n)}<span class="hint num"> ${p.kind==="legion"?4:2}</span></button>`).join("")}</div>
-    <p class="hint">分類は「専用（2）」で入ります。全体攻撃の+0.5は反映済みです。${p.kind==="savant"?"サヴァントは部位を選んでください（最初は「部位なし」）。":""}</p>`
-    :`<p class="hint">ルール資料を読み込むと、ここから押して足せます。読み込むまでは「自作マニューバ」で入れて、分類を「専用」にしてください。</p>`}</details>
+   ${EXCLUSIVE.length?`<details data-keep="exOpen" ${ui.exOpen?"open":""}><summary class="hint" style="cursor:pointer">手駒専用パーツ（悪意2）</summary>
+    <div class="row" style="margin-top:6px">${EXCLUSIVE.map(([n],k)=>`<button class="btn sm" data-act="addex" data-k="${k}">${esc(n)}<span class="hint num"> ${p.kind==="legion"?4:2}</span></button>`).join("")}</div>
+    <p class="hint">分類は「専用（2）」で入ります。全体攻撃の+0.5は反映済みです。${p.kind==="savant"?"サヴァントは部位を選んでください（最初は「部位なし」）。":""}</p></details>`:""}
    <div class="row"><button class="btn sm" data-act="addcustom">自作マニューバ（悪意1）</button>${sav?`<button class="btn sm" data-act="baseset">基本体サヴァント（基本パーツ一式）</button>`:""}${p.kind==="horror"?`<button class="btn sm" data-act="horrorbase">基本体ホラーから始める</button>`:""}</div>
    ${RNOTE[p.kind]?`<p class="hint">${esc(RNOTE[p.kind])}</p>`:""}
    ${p.kind==="legion"?`
@@ -1040,7 +1037,7 @@ document.addEventListener("click",ev=>{
   case "print": try{window.print();}catch(e){toast("印刷を開けませんでした。ブラウザのメニューから印刷してください");}break;
   case "bksnooze": ui.bkSnooze=true;render();break;
   case "ruleerrclose": ui.ruleErr=null;render();break;
-  case "ruleoff": if(arm("ruleoff")){applyRules(null);const ok=saveRules();ui.armed=null;ui.ruleMsg=ok?"ルール資料をこのブラウザから外しました":"外しましたが、保存できなかったので、開き直すと戻ることがあります";render();}break;
+  case "ruleoff": if(arm("ruleoff")){applyRules(null);const ok=saveRules();ui.armed=null;ui.ruleMsg="";render();toast(ok?"ルール資料をこのブラウザから外しました":"外しましたが、保存できなかったので、開き直すと戻ることがあります");}break;
   case "kindgo":{const k=ui.kindAsk;ui.kindAsk=null;if(!k||!p||k.pid!==p.id||t.dataset.v==="no"){render();break;}
       if(t.dataset.v==="one"){p.count=1;p.vary=false;}setKind(p,k.to);persist(s);render();toast(`${KINDS[k.to]}に変えました${t.dataset.v==="one"?"（数は1）":""}`);}break;
   case "copyto": ui.copyPid=ui.copyPid===t.dataset.id?null:t.dataset.id;render();break;
