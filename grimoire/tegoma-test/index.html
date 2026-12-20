@@ -134,6 +134,7 @@ textarea{resize:vertical}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 /* 閉じた折りたたみ欄の下に、grid の隙間だけが残らないようにする */
 details:not([open]){row-gap:0}
+details.panel[open]>*+*{margin-top:10px}
 .testband{background:var(--accent-soft);color:var(--ink);font-size:12px;font-weight:700;text-align:center;padding:3px 12px}
 .total .tg{font-size:11px;letter-spacing:0;color:var(--muted);margin-top:2px}
 .total .tg.over,.tgt.over{color:var(--neg);font-weight:700}
@@ -722,11 +723,11 @@ function backupPanel(){
 
 function vScn(){
   const s=SC();
-  return `<details class="panel" ${s._new?"open":""}><summary>シナリオの情報</summary>
+  return `<details class="panel" data-keep="infoOpen" ${s._new||ui.infoOpen?"open":""}><summary>シナリオの情報</summary>
     <div class="fgrid">
      <label class="f full">シナリオ名<input id="s-name" data-sf="name" value="${esc(s.name)}"></label>
      <label class="f">作者<input id="s-author" data-sf="author" value="${esc(s.author)}"></label>
-     <label class="f">目標の合計悪意（空欄でもよい）<input id="s-target" data-sf="target" type="number" inputmode="decimal" step="0.5" value="${esc(s.target??"")}"></label>
+     <label class="f">目標の合計悪意<input id="s-target" data-sf="target" type="number" inputmode="decimal" step="0.5" placeholder="空欄でもよい" value="${esc(s.target??"")}"></label>
      <label class="f full">メモ<textarea id="s-memo" data-sf="memo" rows="2">${esc(s.memo)}</textarea></label></div>
     <div class="row between"><button class="btn sm" data-act="dupscn">このシナリオを複製</button><button class="btn sm danger" data-act="delscn">${ui.armed==="delscn"?"もう一度押すとシナリオを削除":"シナリオを削除"}</button></div></details>
   <div class="row"><span class="hint">参加人数</span><div class="seg">${PLAYERS.map(n=>`<button data-act="players" data-v="${n}" aria-pressed="${playersOf(s)===n}">${n}</button>`).join("")}</div><span class="hint">人のときの数と合計</span></div>
@@ -1021,7 +1022,7 @@ document.addEventListener("click",ev=>{
       if(ui.view!=="piece")ui.from=null;ui.kindAsk=null;ui.openM=-1;ui.bulk="";ui.fallback=null;ui.copyPid=null;if(s)delete s._new;render();window.scrollTo(0,0);}break;
   case "tab": ui.tab=t.dataset.v;ui.copyPid=null;ui.readOpen=false;render();break;
   case "tab2zukan": ui.view="list";ui.tab="zukan";ui.copyPid=null;render();window.scrollTo(0,0);break;
-  case "open": ui.sid=t.dataset.id;ui.view="scn";ui.from=null;ui.fallback=null;ui.copyPid=null;ui.readOpen=false;render();window.scrollTo(0,0);break;
+  case "open": ui.infoOpen=false;ui.sid=t.dataset.id;ui.view="scn";ui.from=null;ui.fallback=null;ui.copyPid=null;ui.readOpen=false;render();window.scrollTo(0,0);break;
   case "newscn":{const n={id:"s_"+uid(),name:"",author:"",memo:"",pieces:[],_new:true};D.scenarios.push(n);ui.sid=n.id;ui.view="scn";persist(n);render();setTimeout(()=>{const i=$("#s-name");if(i)i.focus();},30);}break;
   case "sample":{const n=sample();D.scenarios.push(n);persist(n);render();}break;
   case "delscn": if(arm("delscn")){const i=D.scenarios.indexOf(s),nm=s.name||"無題のシナリオ";
@@ -1125,7 +1126,7 @@ document.addEventListener("click",ev=>{
   case "closefb": ui.fallback=null;render();break;
   case "exportfile":{const text=backupText(true);
       const d=new Date(),pad=n=>String(n).padStart(2,"0");
-      const name=`tegoma-hyouhonkan-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+      const name=`${PFX}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
       try{const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
         const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
         setTimeout(()=>URL.revokeObjectURL(url),4000);markBackup();render();toast(`「${name}」を書き出しました`);}
