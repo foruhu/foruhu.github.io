@@ -131,12 +131,45 @@ textarea{resize:vertical}
 .home{display:inline-block;color:var(--muted);font-size:13px;text-align:center;justify-self:center;padding:6px}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+/* 閉じた折りたたみ欄の下に、grid の隙間だけが残らないようにする */
+details:not([open]){row-gap:0}
+details.panel[open]>*+*{margin-top:10px}
+.testband{background:var(--accent-soft);color:var(--ink);font-size:12px;font-weight:700;text-align:center;padding:3px 12px}
+.total .tg{font-size:11px;letter-spacing:0;color:var(--muted);margin-top:2px}
+.total .tg.over,.tgt.over{color:var(--neg);font-weight:700}
+.toast{display:flex;align-items:center;gap:12px}
+.toast button{background:none;border:1px solid var(--surface);color:var(--surface);border-radius:6px;padding:2px 10px;font-weight:700;font-size:13px;min-height:30px;white-space:nowrap}
+.mv{display:inline-flex;gap:4px}
+.mv .btn{min-width:38px;padding:3px 0}
+.btn:disabled{opacity:.4;cursor:default}
+.cards{display:grid;gap:14px}
+.pcols{display:grid;gap:14px}
+.pcol{display:grid;gap:14px;align-content:start;min-width:0}
+/* セッション用の一覧 */
+.sheet{display:grid;gap:12px}
+.sheet .spec .body{gap:6px}
+.sheet ul{margin:0;padding-left:0;list-style:none;display:grid;gap:2px;font-size:14px}
+.sheet li{overflow-wrap:anywhere}
+.sheet .sloc{font-family:var(--f-display);font-size:13px;color:var(--muted);margin-top:4px}
+/* パソコンなど横幅が広い画面では、幅を広げて2列にする（スマホは1列のまま） */
+@media (min-width:1000px){
+  .wrap{max-width:1120px}
+  .pcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--sunk:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light}
+  body::before,.top .back,.noprint,.toast,.savewarn,.testband,.save{display:none!important}
+  .top{position:static;border:0}
+  .wrap{max-width:none}
+  .sheet .spec{break-inside:avoid}
+}
 </style>
 
 </head><body>
-<header class="top"><div class="wrap" id="top"><h1>手駒標本館</h1></div><div class="savewarn" id="savewarn" role="status" hidden></div></header>
+<header class="top"><div class="wrap" id="top"><h1>手駒標本館</h1></div><div class="testband" id="testband" hidden>テスト版（公開版とは別の保存場所を使います）</div><div class="savewarn" id="savewarn" role="status" hidden></div></header>
 <main><div class="wrap" id="view"></div></main>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 (function(){
@@ -163,17 +196,14 @@ const PARTS={
  "胴":[["せぼね","アクション","1","自身","次カウントで使うマニューバのコスト-1"],["はらわた","オート","なし","なし","なし"]],
  "脚":[["ほね","アクション","3","自身","移動1"],["あし","ジャッジ","1","0","妨害1"]]
 };
-// 手駒専用パーツ（悪意2）。全体攻撃の+0.5は反映済み
-const EXCLUSIVE=[
- ["屍肉の盾","ダメージ","1","自身","同エリアのレギオンを任意の数だけ減らし、減らした数分だけ受けたダメージを減少させてよい。1ターンに何度でも使用できる"],
- ["対策装備","オート","なし","自身","自身と他の手駒による「全体攻撃」でダメージを受けない"],
- ["狂気の歌","アクション","3","0","精神攻撃1＋全体攻撃"],
- ["亡者の目覚め","アクション","3","0~1","増援（ゾンビ×サイコロの出目分）"],
- ["つながれた体","オート","なし","0","バトルパートで対象の手駒が移動した際、自動的にあなた及び同エリアにいる他の手駒も全て同じ移動先へ移動する（コスト不要）"],
- ["肉の拘束","オート","なし","0","バトルパートで同エリアにいる手駒は全て「転倒」「移動」効果を無効化してもよい"],
- ["死者暴走","アクション","2","0~1","増援（グール×1）。対象エリアの任意のレギオンを1体減らす"]];
+// 手駒専用パーツ（悪意2）。全体攻撃の+0.5は反映済み。[名前,タイミング,コスト,射程,効果]
+let EXCLUSIVE=[];   // 手駒専用パーツ。中身はルール資料ファイルから読み込む
 const BASESET=[["頭","のうみそ"],["頭","めだま"],["頭","あご"],["腕","こぶし"],["腕","うで"],["腕","かた"],["胴","せぼね"],["胴","はらわた"],["胴","はらわた"],["脚","ほね"],["脚","ほね"],["脚","あし"]];
-const LS="tegoma-hyouhonkan-v1", LS_SET="tegoma-hyouhonkan-settings";
+// テスト版は true。公開版に移すときは false にする（保存場所が公開版と分かれる）
+const TEST=false;
+const PFX=TEST?"tegoma-hyouhonkan-test":"tegoma-hyouhonkan";
+const LS=PFX+"-v1", LS_SET=PFX+"-settings", LS_RULE=PFX+"-rules", LS_BK=PFX+"-lastbackup";
+const BK_DAYS=14;   // 書き出しからこの日数がたったら知らせる
 const LIB="s_lib";
 const SRC={official:"公式",original:"オリジナル"};
 // 図鑑の入れ物（lib:true）はサプリごと。s_lib は基本ルールブック
@@ -194,16 +224,9 @@ function ztCount(k){const lp=D.scenarios.filter(s=>s.lib).flatMap(s=>s.pieces);
 // 出典。未設定の古いデータは、分類から計算していればオリジナル、本の値なら公式とみなす
 const srcOf=p=>SRC[p.src]?p.src:(p.mode==="calc"?"original":"official");
 // 種別ごとのルール（本の内容を短くまとめたもの）
-const RULES={
- legion:["悪意1回分で5体。1点のダメージで1体破壊（箇所・パーツは関係なし）","同じエリアの同名レギオンはまとめて1体として行動する（10体いても攻撃は1回）","「切断」「爆発」の効果は受けないが、そのダメージは2倍。「全体攻撃」も2倍（重なればさらに倍。爆発＋全体攻撃なら4倍）","「防御」は倍にした後に引く。効果を打ち消すマニューバがあれば倍にしない","移動で同名レギオンと「合流」できる。数が変わるのはカウントの最後。行動値は高い方に合わせる","逃走できない"],
- horror:["箇所を持たず、パーツの集まりとして扱う","攻撃の出目が6以上なら、当たり所に関係なく、ダメージ分のパーツをNCが選んで破壊","「切断」「爆発」の効果は受けないが、そのダメージは2倍。「全体攻撃」は通常どおり","「防御」は倍にした後に引く。効果を打ち消すマニューバがあれば倍にしない","逃走できない"],
- savant:["ほぼドールと同じ扱い。「切断」「爆発」「全体攻撃」も通常どおり","狂気点・未練は持たないが、ドールの「対話」の対象にできる","ドールとは逆に、「奈落」にいれば「逃走」を試みられる"]
-};
+let RULES={legion:[],horror:[],savant:[]};   // 種別ごとのルール。ルール資料ファイルから読み込む
 // 手駒だけが持つマニューバ効果
-const SPECIAL=[["精神攻撃X","普通の攻撃とほぼ同じ。当たるとダメージの代わりに、X点の狂気点を与える（どの未練に入れるかはPLが決める）。大成功でも増えない"],
- ["連撃［同エリアの○○の数÷X］（切捨て）","当たると、そのエリアの○○の数をXで割った回数（切捨て）まで追加攻撃。○○は多くは自分と同じ手駒。「レギオン」とだけあれば、レギオン全種の数を合計する"],
- ["増援（○○）","○○（手駒の名前と数）を対象のエリアに置く。この手駒はシナリオの合計悪意に数えない。戦闘中に出た手駒は、最大行動値が今のカウントより高くても［出たカウント−1］から行動する。多くは既にいるレギオンを減らす必要があり、足りなければ置けない（そのレギオンは0体で全滅）"],
- ["パーツの扱い","コストや効果に「基本パーツ」「強化パーツ」とあるとき、手駒でも区別する。普通の基本パーツと同じ内容のものだけを基本パーツとする"]];
+let SPECIAL=[];   // 手駒だけの効果。ルール資料ファイルから読み込む
 // 「連撃［同エリアの○○の数÷10］」を読み取る
 const RENGEKI=/連撃\s*[［\[]\s*同エリアの\s*(.+?)\s*の数\s*[÷\/／]\s*(\d+)\s*[］\]]/;
 function rengeki(p,n){return p.mans.map(m=>{const r=(m.e||"").match(RENGEKI);if(!r)return null;const dv=num(r[2])||10;
@@ -211,8 +234,48 @@ function rengeki(p,n){return p.mans.map(m=>{const r=(m.e||"").match(RENGEKI);if(
 function rengekiText(p,n){const rs=rengeki(p,n);if(!rs.length)return "";
   return rs.map(r=>`【${esc(r.name)}】<span class="num">${fmt(n)}</span>体で 連撃<b class="num">${r.hits}</b>${r.target==="レギオン"?"（「レギオン」はエリアのレギオン全種の合計で数える）":r.self?"":`（${esc(r.target)}の数で数える）`}`).join("<br>");}
 // オリジナル手駒の作り方（本の内容を短くまとめたもの）
-const ORIGINAL_RULES=["パーツやスキルの名前・見た目・配置は自由に変えてよい。データが同じでも演出で別の能力に見せられる（例：ゾンビの【よろめく】は【ほね】と同じ）","名前を変えても、同じパーツは複数持てない（はらわたは3つ、ほねは2つまで）","レートの分だけ悪意を増やしてパーツを持たせる。基本の体のパーツを払い戻して、別のパーツに替えてもよい","悪意に0.5などの端数が出たら切り上げ。0.5や1.5のパーツを組み合わせて、ちょうど整数にする","「全体攻撃」を含む攻撃マニューバは悪意+0.5（専用パーツは反映済み）","レギオンとホラーは、効果で自身の箇所に関係するパーツ（【だるま】【ガントレット】など）を持てない","持てないパーツ：「転倒」を含むマニューバ、【刹那】、【歪極】【時計仕掛け】、対話判定に関係するもの（【少女】など）、狂気点をコストにするもの（【衝動】など）、戦闘終了時やアドベンチャーパートで効果を出すもの（【冷静】など）、ドールのポジションのスキル","【ゾンビボム】は、持つことに大きな制限がある（悪意3）","ホラー：基本体ホラー（悪意1・最大行動値8、【のうみそ】【1～2レベルの強化パーツ】【ほね】【はらわた】×2）にパーツを足したり交換したりする。悪意は必ず2以上","サヴァント：基本体（悪意2・最大行動値9、ドールの基本パーツ一式）から作る。本来と別の箇所にパーツを置いてもよい（箇所に合う名前・演出にする）","レギオン：作るのはあまりお勧めされない。基本はゾンビ（最大行動値8）。パーツ追加は通常の2倍の悪意（ゾンビが最初から持つパーツは通常どおり）。パーツなしで悪意+1ごとに行動値+1してもよい","ネクロマンサー：決まった作り方はなく自由。戦闘に出るなら悪意20を超えるような強さも考えられる","基本の最大行動値（パーツの修正なし）はホラー・サヴァント6、レギオン8","手駒専用パーツは悪意2（全体攻撃の+0.5は反映済み）。特定のタイプしか持てないものもある"];
-const MEMO_RULE={legion:"受けるダメージ：切断・爆発・全体攻撃は×2（重複）／防御は倍の後／1点で1体破壊／逃走不可",horror:"受けるダメージ：切断・爆発は×2（重複）／防御は倍の後／出目6以上で当たり所に関係なくパーツ破壊／逃走不可",savant:"受けるダメージ：通常処理／奈落にいれば逃走を試みられる"};   // 手駒図鑑（シナリオに属さない手駒の置き場）
+let ORIGINAL_RULES=[];   // オリジナル手駒の作り方。ルール資料ファイルから読み込む
+let MEMO_RULE={};   // 駒のメモに入れる種別のルール。ルール資料ファイルから読み込む
+// ===== ルール資料 =====
+// ルールブック由来の文は、公開ページには入れない。本人が手元のファイル（tegoma-rules.json）を読み込むと、
+// このブラウザに保存され、早見・専用パーツ・駒のメモに出る。バックアップにも一緒に入る。
+let RDOC=null, RNOTE={}, RDMG=null, RINTRO="";
+const hasRules=()=>!!RDOC;
+const strArr=a=>Array.isArray(a)&&a.every(x=>typeof x==="string");
+// 形を確かめて、使う部分だけを取り出す。合わなければ null と理由
+function checkRules(o){
+  if(!o||typeof o!=="object"||o.kind!=="tegoma-rules")return {err:"手駒標本館のルール資料ではありません"};
+  const r=o.rules||{};
+  if(!["legion","horror","savant"].every(k=>strArr(r[k])))return {err:"ルール資料の「種別ごとのルール」の形がちがいます"};
+  if(!Array.isArray(o.exclusive)||!o.exclusive.every(x=>strArr(x)&&x.length===5))return {err:"ルール資料の「手駒専用パーツ」の形がちがいます"};
+  if(!Array.isArray(o.special)||!o.special.every(x=>strArr(x)&&x.length===2))return {err:"ルール資料の「手駒だけの効果」の形がちがいます"};
+  if(!strArr(o.original))return {err:"ルール資料の「オリジナル手駒の作り方」の形がちがいます"};
+  const memo={},notes={};
+  if(o.memo&&typeof o.memo==="object")Object.keys(KINDS).forEach(k=>{if(typeof o.memo[k]==="string")memo[k]=o.memo[k];});
+  if(o.notes&&typeof o.notes==="object")["horror","savant","legion","reinf"].forEach(k=>{if(typeof o.notes[k]==="string")notes[k]=o.notes[k];});
+  let dmg=null;const dg=o.dmg;
+  if(dg&&strArr(dg.cols)&&dg.cols.length===3&&dg.rows&&Object.keys(KINDS).every(k=>strArr(dg.rows[k])&&dg.rows[k].length===3))dmg={cols:dg.cols,rows:dg.rows,note:typeof dg.note==="string"?dg.note:""};
+  return {doc:{kind:"tegoma-rules",version:Number(o.version)||1,title:typeof o.title==="string"?o.title:"",intro:typeof o.intro==="string"?o.intro:"",
+    rules:{legion:r.legion,horror:r.horror,savant:r.savant},special:o.special,original:o.original,memo,exclusive:o.exclusive,notes,dmg}};
+}
+function applyRules(doc){
+  RDOC=doc||null;
+  RULES=doc?doc.rules:{legion:[],horror:[],savant:[]};
+  SPECIAL=doc?doc.special:[];ORIGINAL_RULES=doc?doc.original:[];MEMO_RULE=doc?doc.memo:{};
+  EXCLUSIVE=doc?doc.exclusive:[];RNOTE=doc?doc.notes:{};RDMG=doc?doc.dmg:null;RINTRO=doc?doc.intro:"";
+}
+// ルール資料をこのブラウザに保存する。失敗したら false（画面には出たまま）
+function saveRules(){
+  if(!storageOk)return false;
+  try{if(RDOC)localStorage.setItem(LS_RULE,JSON.stringify(RDOC));else localStorage.removeItem(LS_RULE);return true;}catch(e){return false;}
+}
+// 文字（JSON）からルール資料を入れる。結果の文を返す
+function takeRules(o){
+  const c=checkRules(o);if(c.err)return {ok:false,msg:c.err};
+  const same=RDOC&&JSON.stringify(RDOC)===JSON.stringify(c.doc);
+  applyRules(c.doc);const saved=saveRules();
+  return {ok:true,msg:(same?"同じルール資料が入っていました":"ルール資料を読み込みました")+(saved?"":"（このブラウザに保存できなかったので、ページを閉じると消えます）")};
+}
 
 // 例データ（このツール用に作ったもの。ルールブックの敵ではありません）
 function sample(){return {id:"s_"+uid(),name:"例：灰の礼拝堂",author:"NC",memo:"動きを試すための例です。自由に書き換えたり削除してください。",pieces:[
@@ -225,7 +288,7 @@ function sample(){return {id:"s_"+uid(),name:"例：灰の礼拝堂",author:"NC"
  {id:uid(),name:"例：さまよう子ら",model:"",kind:"legion",mode:"book",malice:2,maxAct:8,area:"地獄",second:false,count:10,desc:"例データ。",mans:[
   {n:"すがる手",t:"アクション",c:"3",r:"0",e:"肉弾攻撃1",loc:"",cls:""},
   {n:"よろめき",t:"アクション",c:"3",r:"自身",e:"移動1",loc:"",cls:""}]},
- {id:uid(),name:"例：鐘守の少女",model:"",kind:"savant",mode:"calc",malice:0,maxAct:11,area:"奈落",second:false,count:1,desc:"鐘楼に住むサヴァント。例データ。",mans:[
+ {id:uid(),name:"例：鐘守の少女",model:"",kind:"savant",mode:"calc",malice:0,maxAct:9,area:"奈落",second:false,count:1,desc:"鐘楼に住むサヴァント。例データ。",mans:[
   {n:"のうみそ",t:"オート",c:"なし",r:"自身",e:"最大行動値+2",loc:"頭",cls:"頭:のうみそ"},
   {n:"めだま",t:"オート",c:"なし",r:"自身",e:"最大行動値+1",loc:"頭",cls:"頭:めだま"},
   {n:"鐘の音",t:"アクション",c:"3",r:"0~1",e:"精神攻撃1",loc:"頭",cls:"汎用:悪意1.5"},
@@ -453,6 +516,10 @@ function loadLocal(){
     }
   }
   try{const s=localStorage.getItem(LS_SET);if(s){const o=JSON.parse(s);if(o&&typeof o==="object")SET={...SET,...o};}}catch(e){}
+  // ルール資料。壊れていたら使わずに知らせる（元の文字は消さない）
+  try{const rr=localStorage.getItem(LS_RULE);if(rr){const c=checkRules(JSON.parse(rr));if(c.doc)applyRules(c.doc);else ui.ruleErr="保存してあるルール資料を読み込めませんでした。ファイルから読み込み直してください";}}
+  catch(e){ui.ruleErr="保存してあるルール資料を読み込めませんでした。ファイルから読み込み直してください";}
+  try{lastBk=localStorage.getItem(LS_BK)||"";}catch(e){lastBk="";}
   setSave(saveLabel());
 }
 const saveLabel=()=>storageOk?"このブラウザに保存":"このブラウザでは保存できません";
@@ -467,29 +534,47 @@ function saveLocal(){
     if(!saveFailed)toast(full?"ブラウザの保存容量がいっぱいで保存できませんでした。バックアップで書き出してから、いらないシナリオを消してください":"保存できませんでした。念のためバックアップで書き出してください");
     saveFailed=true;return false;}
 }
+// 最後にバックアップを書き出した日（ISO形式）。書き出しがうまくいったときだけ記録する
+let lastBk="";
+function markBackup(){lastBk=new Date().toISOString();if(!storageOk)return;try{localStorage.setItem(LS_BK,lastBk);}catch(e){}}
+const dayDiff=iso=>{const t=Date.parse(iso);if(!isFinite(t))return null;const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.max(0,Math.round((b-a)/864e5));};
+function bkText(){if(!lastBk||dayDiff(lastBk)==null)return "まだ一度も書き出していません";
+  const d=new Date(lastBk),n=dayDiff(lastBk);return `最後の書き出し：${d.getMonth()+1}月${d.getDate()}日（${n===0?"今日":n+"日前"}）`;}
+const hasData=()=>D.scenarios.some(s=>!s.lib||s.pieces.length);
+const bkDue=()=>hasData()&&(!lastBk||dayDiff(lastBk)==null||dayDiff(lastBk)>=BK_DAYS);
 function saveSet(){if(!storageOk)return;try{localStorage.setItem(LS_SET,JSON.stringify(SET));}catch(e){}}
 function setSave(t,bad){const el=$("#save");if(el){el.textContent=t;el.classList.toggle("bad",!!bad);}ui.saveText=t;ui.saveBad=!!bad;
   const w=$("#savewarn");if(w){w.hidden=!bad;w.textContent=bad?t+"。バックアップで書き出してください":"";}}
 function persist(s){saveLocal();}
 // 別のタブで変更されたら読み込み直す（古い内容で上書きしないため）
 window.addEventListener("storage",ev=>{
+  if(ev.key===LS_RULE){try{const c=ev.newValue?checkRules(JSON.parse(ev.newValue)):{doc:null};if(!c.err){applyRules(c.doc);render();}}catch(e){}return;}
+  if(ev.key===LS_BK){lastBk=ev.newValue||"";return;}
   if(ev.key!==LS||ev.newValue==null)return;
   try{const d=JSON.parse(ev.newValue);if(!d||!Array.isArray(d.scenarios))return;D=tidy(d);render();toast("別のタブで変更されたので読み込み直しました");}catch(e){}
 });
 
 // ===== 描画 =====
 function render(){
-  if(ui.view==="scn"&&SC()&&SC().lib){ui.view="list";ui.tab="zukan";}
-  if(ui.view==="scn"&&!SC())ui.view="list";
+  if((ui.view==="scn"||ui.view==="sheet")&&SC()&&SC().lib){ui.view="list";ui.tab="zukan";}
+  if((ui.view==="scn"||ui.view==="sheet")&&!SC())ui.view="list";
   if(ui.view==="piece"&&!PC()){ui.view=SC()&&!SC().lib?"scn":"list";if(ui.view==="list"&&ui.from==="zukan")ui.tab="zukan";}
   renderTop();
-  $("#view").innerHTML=ui.view==="list"?vList():ui.view==="scn"?vScn():vPiece();
+  const tb=$("#testband");if(tb)tb.hidden=!TEST;
+  $("#view").innerHTML=ui.view==="list"?vList():ui.view==="scn"?vScn():ui.view==="sheet"?vSheet():vPiece();
 }
+// シナリオの目標の合計悪意と、今の合計との差
+const tgtOf=s=>(s&&s.target!==""&&s.target!=null&&isFinite(s.target))?num(s.target):null;
+function tgtText(s){const g=tgtOf(s);if(g==null)return "";const d=g-scnTotal(s);
+  return Math.abs(d)<1e-9?`目標${fmt(g)}・ちょうど`:d>0?`目標${fmt(g)}・あと${fmt(d)}`:`目標${fmt(g)}・${fmt(-d)}超過`;}
+const tgtOver=s=>{const g=tgtOf(s);return g!=null&&scnTotal(s)-g>1e-9;};
 function renderTop(){
   const sv=`<span class="save${ui.saveBad?" bad":""}" id="save">${esc(ui.saveText||"読み込み中…")}</span>`;
   if(ui.view==="list"){$("#top").innerHTML=`${HOME_TAG}<h1>手駒標本館</h1>${sv}`;return;}
   const s=SC();
-  if(ui.view==="scn"){$("#top").innerHTML=`<button class="back" data-act="go" data-v="list">‹ 一覧</button><h1>${esc(s.name||"無題のシナリオ")}</h1><div class="total"><small>合計悪意点・${playersOf(s)}人</small><b class="num" id="tot">${fmt(scnTotal(s))}</b></div>`;return;}
+  const totBox=`<div class="total"><small>合計悪意点・${playersOf(s)}人</small><b class="num" id="tot">${fmt(scnTotal(s))}</b><div class="tg num${tgtOver(s)?" over":""}" id="tgt">${esc(tgtText(s))}</div></div>`;
+  if(ui.view==="scn"){$("#top").innerHTML=`<button class="back" data-act="go" data-v="list">‹ 一覧</button><h1>${esc(s.name||"無題のシナリオ")}</h1>${totBox}`;return;}
+  if(ui.view==="sheet"){$("#top").innerHTML=`<button class="back" data-act="go" data-v="scn">‹ ${esc(s.name||"シナリオ")}</button><h1>一覧表示</h1><button class="btn sm noprint" data-act="print">印刷</button>${totBox}`;return;}
   const bt=backT();
   $("#top").innerHTML=`<button class="back" data-act="go" data-v="${bt}">‹ ${bt==="zukan"?"手駒図鑑":esc(s.name||"シナリオ")}</button><h1>手駒の編集</h1><div class="total"><small>${s.lib?"悪意":"この手駒"}</small><b class="num" id="ptot">${fmt(s.lib?malice(PC()):pieceTotal(PC()))}</b></div>`;
 }
@@ -505,15 +590,20 @@ function alertBox(){
     <div class="row"><button class="btn sm" data-act="brokencopy">元の文字をコピー</button><button class="btn sm ghost" data-act="brokenclose">閉じる</button></div></div>`;
   if(!storageOk)h+=`<div class="alert" role="alert"><b>このブラウザでは保存できません</b>
     <span>プライベートブラウズや設定で保存が止められているようです。このまま使えますが、ページを閉じると消えます。残したいときは下の「バックアップ」で書き出してください。</span></div>`;
+  if(ui.ruleErr)h+=`<div class="alert" role="alert"><b>${esc(ui.ruleErr)}</b><div class="row"><button class="btn sm ghost" data-act="ruleerrclose">閉じる</button></div></div>`;
+  if(storageOk&&bkDue()&&!ui.bkSnooze){const n=lastBk?dayDiff(lastBk):null;
+    h+=`<div class="alert"><b>${n!=null?`最後のバックアップから${n}日たちました`:"まだ一度もバックアップを書き出していません"}</b>
+    <span>データはこのブラウザの中にだけあります。ファイルに書き出しておくと、消えてしまったときに戻せます。</span>
+    <div class="row"><button class="btn sm pri" data-act="exportfile">ファイルに書き出す</button><button class="btn sm ghost" data-act="bksnooze">あとで</button></div></div>`;}
   return h;
 }
 function vScnList(){
   const ss=scnList();
   return `<div class="row between"><h2>シナリオ</h2><button class="btn pri" data-act="newscn">新しいシナリオ</button></div>
-  ${ss.length?ss.map((s,i)=>`<article class="spec tap" data-act="open" data-id="${s.id}">
+  ${ss.length?`<div class="cards">`+ss.map((s,i)=>`<article class="spec tap" data-act="open" data-id="${s.id}">
      <div class="band"><span class="num">No.${String(i+1).padStart(3,"0")}</span><span>${esc(s.author||"")}</span></div>
      <div class="body"><p class="nm">${esc(s.name||"無題のシナリオ")}</p>
-     <dl><div><dt>手駒</dt><dd class="num">${s.pieces.length}種</dd></div><div><dt>合計悪意点（${playersOf(s)}人）</dt><dd class="num">${fmt(scnTotal(s))}</dd></div></dl></div></article>`).join("")
+     <dl><div><dt>手駒</dt><dd class="num">${s.pieces.length}種</dd></div><div><dt>合計悪意点（${playersOf(s)}人）</dt><dd class="num">${fmt(scnTotal(s))}</dd></div>${tgtOf(s)!=null?`<div><dt>目標</dt><dd class="num tgt${tgtOver(s)?" over":""}">${esc(tgtText(s).replace(/^目標/,"").replace("・","（")+"）")}</dd></div>`:""}</dl></div></article>`).join("")+`</div>`
    :`<div class="empty"><b>シナリオはまだありません</b><span>シナリオを作って、その中に手駒を登録します。動きを確かめたいときは例を読み込めます。</span>
      <div class="row" style="justify-content:center"><button class="btn pri" data-act="newscn">新しいシナリオ</button><button class="btn" data-act="sample">例を読み込む</button></div></div>`}`;
 }
@@ -595,26 +685,32 @@ function settingsPanel(){
   return `<details class="panel" data-keep="setOpen" ${ui.setOpen?"open":""}><summary>ココフォリアに出すときの設定</summary>
    <label class="chk"><input type="checkbox" id="set-hide" data-set="hide" ${SET.hide?"checked":""}>駒のステータスを隠す（プレイヤーに数値を見せない）</label>
    <label class="chk"><input type="checkbox" id="set-desc" data-set="desc" ${SET.desc?"checked":""}>説明文を駒のメモの最後に入れる</label>
-   <label class="chk"><input type="checkbox" id="set-rule" data-set="rule" ${SET.rule?"checked":""}>種別のルール（受けるダメージなど）を駒のメモに入れる</label></details>`;
+   ${hasRules()?`<label class="chk"><input type="checkbox" id="set-rule" data-set="rule" ${SET.rule?"checked":""}>種別のルール（受けるダメージなど）を駒のメモに入れる</label>`:""}</details>`;
 }
+const ruleFileBtn=lab=>`<label class="btn sm filebtn">${lab}<input type="file" id="rulefile" accept=".json,.txt,application/json,text/plain"></label>`;
 function rulesPanel(){
+  // ルール資料を読み込んでいないブラウザには、欄そのものを出さない（読み込みはバックアップの「ファイルから読み込む」から）
+  if(!hasRules())return "";
   return `<details class="panel" data-keep="ruleOpen" ${ui.ruleOpen?"open":""}><summary>手駒のルール早見</summary>
-   <p class="hint">NCはシナリオに決めた「悪意」の分だけ手駒を使えます。戦闘は1セッションに1回なので、悪意がそのセッションの敵の強さになります。</p>
+   ${RINTRO?`<p class="hint">${esc(RINTRO)}</p>`:""}
    ${Object.keys(KINDS).map(k=>`<div><b>${KINDS[k]}</b>${ruleList(k)}</div>`).join("")}
    <div><b>オリジナル手駒の作り方</b><ul style="margin:4px 0 0;padding-left:1.2em;font-size:14px">${ORIGINAL_RULES.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
    <div><b>手駒だけの効果</b><ul style="margin:4px 0 0;padding-left:1.2em;font-size:14px">${SPECIAL.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join("")}</ul></div>
-   ${dmgTable()}</details>`;
+   ${dmgTable()}
+   <div class="row">${ruleFileBtn("ルール資料を読み込み直す")}<button class="btn sm danger" data-act="ruleoff">${ui.armed==="ruleoff"?"もう一度押すとこのブラウザから外す":"ルール資料を外す"}</button></div>${ui.ruleMsg?`<p class="hint">${esc(ui.ruleMsg)}</p>`:""}</details>`;
 }
-const ruleList=k=>`<ul style="margin:4px 0 0;padding-left:1.2em;font-size:14px">${RULES[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+const ruleList=k=>`<ul style="margin:4px 0 0;padding-left:1.2em;font-size:14px">${(RULES[k]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
 function dmgTable(){
-  const row=(k,a,b,c)=>`<tr><th style="text-align:left;padding:4px 6px">${KINDS[k]}</th>${[a,b,c].map(x=>`<td style="padding:4px 6px;${x!=="通常"?"color:var(--accent);font-weight:700":""}">${x}</td>`).join("")}</tr>`;
-  return `<div class="calc"><b>受ける攻撃効果</b><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;min-width:280px"><tr><th></th><th style="padding:4px 6px;text-align:left">切断・爆発</th><th style="padding:4px 6px;text-align:left">転倒・連撃</th><th style="padding:4px 6px;text-align:left">全体攻撃</th></tr>
-   ${row("legion","×2","通常","×2")}${row("horror","×2","通常","通常")}${row("savant","通常","通常","通常")}</table></div>
-   <div>倍になる効果が重なれば重複します。「防御」は倍にした後に引きます。効果を打ち消す能力があれば倍にしません。</div></div>`;
+  if(!RDMG)return "";
+  const row=k=>`<tr><th style="text-align:left;padding:4px 6px">${KINDS[k]}</th>${RDMG.rows[k].map(x=>`<td style="padding:4px 6px;${x!=="通常"?"color:var(--accent);font-weight:700":""}">${esc(x)}</td>`).join("")}</tr>`;
+  return `<div class="calc"><b>受ける攻撃効果</b><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;min-width:280px"><tr><th></th>${RDMG.cols.map(c=>`<th style="padding:4px 6px;text-align:left">${esc(c)}</th>`).join("")}</tr>
+   ${Object.keys(KINDS).map(row).join("")}</table></div>
+   ${RDMG.note?`<div>${esc(RDMG.note)}</div>`:""}</div>`;
 }
 function backupPanel(){
   return `<details class="panel" data-keep="bkOpen" ${ui.bkOpen?"open":""}><summary>バックアップ（文字で書き出し・読み込み）</summary>
-   <p class="hint">別の端末へ移すときや控えを取るときに使います。手駒図鑑もいっしょに書き出します。</p>
+   <p class="hint">別の端末へ移すときや控えを取るときに使います。手駒図鑑${hasRules()?"とルール資料":""}もいっしょに書き出します。</p>
+   <p class="hint"><b>${esc(bkText())}</b></p>
    <div class="row"><button class="btn sm" data-act="exportall">全シナリオと図鑑をコピー</button><button class="btn sm" data-act="exportfile">ファイルに書き出す</button></div>
    <p class="hint">データはこのブラウザの中にだけ保存されます。ブラウザのデータを消すと消えるので、ときどき「ファイルに書き出す」で控えを取ってください。</p>
    <div class="row"><label class="btn sm filebtn">ファイルから読み込む<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain"></label><span class="hint">選ぶと下の欄に入ります</span></div>
@@ -624,14 +720,15 @@ function backupPanel(){
 
 function vScn(){
   const s=SC();
-  return `<details class="panel" ${s._new?"open":""}><summary>シナリオの情報</summary>
+  return `<details class="panel" data-keep="infoOpen" ${s._new||ui.infoOpen?"open":""}><summary>シナリオの情報</summary>
     <div class="fgrid">
      <label class="f full">シナリオ名<input id="s-name" data-sf="name" value="${esc(s.name)}"></label>
      <label class="f">作者<input id="s-author" data-sf="author" value="${esc(s.author)}"></label>
+     <label class="f">目標の合計悪意<input id="s-target" data-sf="target" type="number" inputmode="decimal" step="0.5" placeholder="空欄でもよい" value="${esc(s.target??"")}"></label>
      <label class="f full">メモ<textarea id="s-memo" data-sf="memo" rows="2">${esc(s.memo)}</textarea></label></div>
-    <div class="row"><button class="btn sm danger" data-act="delscn">${ui.armed==="delscn"?"もう一度押すとシナリオを削除":"シナリオを削除"}</button></div></details>
+    <div class="row between"><button class="btn sm" data-act="dupscn">このシナリオを複製</button><button class="btn sm danger" data-act="delscn">${ui.armed==="delscn"?"もう一度押すとシナリオを削除":"シナリオを削除"}</button></div></details>
   <div class="row"><span class="hint">参加人数</span><div class="seg">${PLAYERS.map(n=>`<button data-act="players" data-v="${n}" aria-pressed="${playersOf(s)===n}">${n}</button>`).join("")}</div><span class="hint">人のときの数と合計</span></div>
-  <div class="row between"><h2>手駒</h2><div class="row"><button class="btn" data-act="toggleread">${ui.readOpen?"閉じる":"文字から追加"}</button><button class="btn" data-act="create">オリジナルを作る</button><button class="btn pri" data-act="newpiece">手駒を追加</button></div></div>
+  <div class="row between"><h2>手駒</h2><div class="row">${s.pieces.length?`<button class="btn" data-act="sheet">一覧表示</button>`:""}<button class="btn" data-act="toggleread">${ui.readOpen?"閉じる":"文字から追加"}</button><button class="btn" data-act="create">オリジナルを作る</button><button class="btn pri" data-act="newpiece">手駒を追加</button></div></div>
   ${ui.readOpen?readPanel():""}
   ${ui.fallback?fallbackBox():""}
   ${s.pieces.length?scnPieces(s)
@@ -640,10 +737,10 @@ function vScn(){
 function scnPieces(s){
   const idx=s.pieces.map((p,i)=>({p,i}));
   const groups=Object.entries(SRC).map(([k,v])=>({v,g:idx.filter(x=>srcOf(x.p)===k)})).filter(x=>x.g.length);
-  return groups.map(({v,g})=>`<h3 class="loc-h" style="font-size:16px;margin-top:4px">${v}の手駒 <span class="hint num">${g.length}</span></h3>`+g.map(x=>pieceCard(x.p,x.i)).join("")).join("");
+  return groups.map(({v,g})=>`<h3 class="loc-h" style="font-size:16px;margin-top:4px">${v}の手駒 <span class="hint num">${g.length}</span></h3><div class="cards">`+g.map((x,k)=>pieceCard(x.p,x.i,k===0,k===g.length-1)).join("")+`</div>`).join("");
 }
-function pieceCard(p,i){
-  const m=malice(p),t=pieceTotal(p),inst=ccInstances(p);
+function pieceCard(p,i,first,last){
+  const m=malice(p),t=pieceTotal(p),inst=ccInstances(p),want=p.kind==="legion"?1:Math.max(1,Math.round(cnt(p)));
   const cn=`${fmt(cnt(p))}体${p.vary?`（${playersOf(ownerOf(p))}人）`:""}`;
   return `<article class="spec">
    <div class="band"><span class="num">No.${String(i+1).padStart(3,"0")}</span><span>${SRC[srcOf(p)]}・${KINDS[p.kind]}${p.second?"・第二形態":""}${p.reinf?"・増援":""}${p.mode==="calc"?"・計算":""}</span></div>
@@ -656,13 +753,13 @@ function pieceCard(p,i){
      <div><dt>最大行動値</dt><dd class="num">${fmt(num(p.maxAct))}</dd></div>
      <div><dt>配置</dt><dd>${esc(p.area)}</dd></div>
     </dl>
-    ${p.reinf?`<p class="hint">増援で出る手駒なので、シナリオの合計には入りません。戦闘中に出たら［出たカウント−1］から行動します。</p>`:t<0?`<p class="hint">合計点がマイナスなので、シナリオの合計には入りません。</p>`:""}
+    ${p.reinf?`<p class="hint">増援で出る手駒なので、シナリオの合計には入りません。${esc(RNOTE.reinf||"")}</p>`:t<0?`<p class="hint">合計点がマイナスなので、シナリオの合計には入りません。</p>`:""}
     ${rengeki(p,cnt(p)).length?`<div class="hint">${rengekiText(p,cnt(p))}</div>`:""}
-    <div class="row"><button class="btn sm" data-act="edit" data-id="${p.id}">編集</button><button class="btn sm ghost" data-act="dup" data-id="${p.id}">複製</button><button class="btn sm ghost" data-act="copyto" data-id="${p.id}">${ui.copyPid===p.id?"やめる":"別のシナリオへコピー"}</button>${libBtn(p)}</div>
+    <div class="row"><button class="btn sm" data-act="edit" data-id="${p.id}">編集</button><button class="btn sm ghost" data-act="dup" data-id="${p.id}">複製</button><button class="btn sm ghost" data-act="copyto" data-id="${p.id}">${ui.copyPid===p.id?"やめる":"別のシナリオへコピー"}</button>${libBtn(p)}<span class="mv"><button class="btn sm ghost" data-act="pup" data-id="${p.id}" aria-label="上へ" ${first?"disabled":""}>↑</button><button class="btn sm ghost" data-act="pdown" data-id="${p.id}" aria-label="下へ" ${last?"disabled":""}>↓</button></span></div>
     ${ui.copyPid===p.id?copyBox(SC(),p):""}
     ${p.kind!=="savant"?dmgBox(p):""}
     <details class="cc"><summary class="hint" style="cursor:pointer">ココフォリアへ（駒${inst.length}つ）</summary>
-     <div class="cc" style="margin-top:6px">${inst.map((x,k)=>`<button class="btn ccbtn" data-act="cc" data-id="${p.id}" data-k="${k}"><span>${esc(x.label)}</span><span class="hint">駒をコピー</span></button>`).join("")}
+     <div class="cc" style="margin-top:6px">${want>26?`<p class="hint" style="color:var(--neg)">駒は26個（A〜Z）までしか作れません。数は${fmt(want)}です。</p>`:""}${inst.map((x,k)=>`<button class="btn ccbtn" data-act="cc" data-id="${p.id}" data-k="${k}"><span>${esc(x.label)}</span><span class="hint">駒をコピー</span></button>`).join("")}
       <div class="row"><button class="btn sm ghost" data-act="cctext" data-id="${p.id}">文字で表示</button><button class="btn sm ghost" data-act="ccsimple" data-id="${p.id}">かんたん版をコピー</button></div>
       <details><summary class="hint" style="cursor:pointer">貼り付けがうまくいかないとき</summary><div class="calc" style="margin-top:6px">
        <div>・<b>パソコン</b>：ココフォリアの盤面（前景か背景）を一度クリックしてから Ctrl+V（Macは⌘+V）。または盤面で右クリック→「貼り付け」。</div>
@@ -709,16 +806,35 @@ function fallbackBox(){
    <div class="row"><button class="btn sm" data-act="fbsel">全部選択</button><button class="btn sm" data-act="fbcopy">もう一度コピー</button><button class="btn sm ghost" data-act="closefb">閉じる</button><span class="hint num">${f.text.length}文字</span></div></div>`;
 }
 
+// セッション用の一覧（読むだけ）。印刷するとボタンは消える
+function vSheet(){
+  const s=SC();
+  if(!s.pieces.length)return `<div class="empty"><b>手駒はまだありません</b></div>`;
+  const card=p=>{const m=malice(p),t=pieceTotal(p);
+    const ms=p.kind==="savant"?[...LOCS,""].map(l=>{const g=p.mans.filter(x=>(x.loc||"")===l);return g.length?`<div class="sloc">${l||"部位なし"}</div><ul>${g.map(x=>`<li>${esc(bookLine(x))}</li>`).join("")}</ul>`:"";}).join("")
+      :`<ul>${p.mans.map(x=>`<li>${esc(bookLine(x))}</li>`).join("")}</ul>`;
+    return `<article class="spec"><div class="band"><span>${SRC[srcOf(p)]}・${KINDS[p.kind]}${p.second?"・第二形態":""}${p.reinf?"・増援":""}</span><span>${esc(p.area||"")}</span></div>
+     <div class="body"><p class="nm">${esc(p.name||"名もない手駒")}</p>
+      <dl><div><dt>${p.kind==="legion"?"悪意（5体あたり）":"悪意"}</dt><dd class="num">${fmt(m)}</dd></div><div><dt>数</dt><dd class="num">${fmt(cnt(p))}体</dd></div>
+       <div><dt>合計点</dt><dd class="num">${p.reinf?"（数えない）":fmt(t)}</dd></div><div><dt>最大行動値</dt><dd class="num">${fmt(num(p.maxAct))}</dd></div></dl>
+      ${p.mans.length?ms:`<p class="hint">マニューバなし</p>`}
+      ${rengeki(p,cnt(p)).length?`<div class="hint">${rengekiText(p,cnt(p))}</div>`:""}
+      ${p.desc?`<p class="hint">${esc(p.desc)}</p>`:""}</div></article>`;};
+  return `<div class="sheet"><p class="hint">${esc(s.name||"無題のシナリオ")}・${playersOf(s)}人・合計悪意点 <b class="num">${fmt(scnTotal(s))}</b>${tgtOf(s)!=null?`（${esc(tgtText(s))}）`:""}</p>
+   <div class="cards">${s.pieces.map(card).join("")}</div></div>`;
+}
 function vPiece(){
   const p=PC(),inLib=SC().lib;
   const field=(lab,k,attrs="")=>`<label class="f">${lab}<input id="p-${k}" data-pf="${k}" value="${esc(p[k])}" ${attrs}></label>`;
-  return `<div class="panel">
+  return `<div class="pcols"><div class="pcol"><div class="panel">
    <div class="fgrid">
     <label class="f full">名前<input id="p-name" data-pf="name" value="${esc(p.name)}" placeholder="${p.mode==="calc"?"例：ひび割れた聖歌隊":""}"></label>
     <div class="full row"><span class="hint">種別</span><div class="seg">${Object.entries(KINDS).map(([k,v])=>`<button data-act="kind" data-v="${k}" aria-pressed="${p.kind===k}">${v}</button>`).join("")}</div></div>
+    ${ui.kindAsk&&ui.kindAsk.pid===p.id?`<div class="calc full"><div>体数が<b class="num">${fmt(cnt(p))}</b>のままです。${KINDS[ui.kindAsk.to]}にすると、駒が${fmt(Math.min(26,Math.round(cnt(p))))}個できます。</div>
+     <div class="row"><button class="btn sm pri" data-act="kindgo" data-v="one">数を1にして変える</button><button class="btn sm" data-act="kindgo" data-v="keep">数はそのままで変える</button><button class="btn sm ghost" data-act="kindgo" data-v="no">やめる</button></div></div>`:""}
     ${inLib&&libs().length>1?`<label class="f full">収録（サプリ）<select id="p-book">${libs().map(s=>`<option value="${esc(s.id)}" ${s===SC()?"selected":""}>${esc(bookLabel(s))}</option>`).join("")}</select></label>`:""}
     <div class="full row"><span class="hint">出典</span><div class="seg">${Object.entries(SRC).map(([k,v])=>`<button data-act="src" data-v="${k}" aria-pressed="${srcOf(p)===k}">${v}</button>`).join("")}</div></div>
-    <details class="full"><summary class="hint" style="cursor:pointer">${KINDS[p.kind]}のルール</summary>${ruleList(p.kind)}</details>
+    ${hasRules()?`<details class="full"><summary class="hint" style="cursor:pointer">${KINDS[p.kind]}のルール</summary>${ruleList(p.kind)}</details>`:""}
     ${field("モデル","model")}
     ${field("最大行動値","maxAct",'type="number" inputmode="numeric"')}
     <label class="f">配置<select id="p-area" data-pf="area">${AREAS.map(a=>`<option ${p.area===a?"selected":""}>${a}</option>`).join("")}</select></label>
@@ -748,14 +864,14 @@ function vPiece(){
   </div>
 
   ${p.mode==="calc"?partsPanel(p):""}
-
+  </div><div class="pcol">
   <div class="panel">
    <div class="row between"><h2>マニューバ <span class="hint num">${p.mans.length}</span></h2><button class="btn sm" data-act="addman">1行追加</button></div>
    ${mansList(p)}
    <label class="f">まとめて入力（本の表記で1行ずつ）<textarea id="bulk" rows="4" placeholder="【ほね】《アクション/3/自身》移動1${p.kind==="savant"?"\n腕\n【こぶし】《アクション/2/0》肉弾攻撃1":""}">${esc(ui.bulk)}</textarea></label>
    <p class="hint">${p.kind==="savant"?"「頭」「腕」「胴」「脚」だけの行を入れると、その下の行がその部位になります。":""}効果が2行に分かれていても、続きの行はひとつ前の効果につなげます。</p>
    <div class="row"><button class="btn" data-act="bulkadd">読み取って追加</button></div>
-  </div>
+  </div></div></div>
   <div class="row between"><button class="btn sm danger" data-act="delpiece">${ui.armed==="delpiece"?"もう一度押すと削除":"この手駒を削除"}</button><div class="row">${inLib?"":libBtn(p)}<button class="btn pri" data-act="go" data-v="${backT()}">完了</button></div></div>`;
 }
 function partsPanel(p){
@@ -764,16 +880,15 @@ function partsPanel(p){
    <h2>パーツを足す</h2>
    <p class="hint">押すとマニューバに加わり、分類も自動で入ります。名前や効果はあとから書き換えられます（例：「こぶし」を「錆びた爪」に）。</p>
    <div class="parts">${LOCS.map(l=>`<div class="pl"><span>${l}</span><div class="row">${PARTS[l].map(([n],k)=>`<button class="btn sm" data-act="addpart" data-l="${l}" data-k="${k}">${n}<span class="hint num"> ${fmt(CLSV[l+":"+n]*(p.kind==="legion"?2:1))}</span></button>`).join("")}</div></div>`).join("")}</div>
-   <details data-keep="exOpen" ${ui.exOpen?"open":""}><summary class="hint" style="cursor:pointer">手駒専用パーツ（悪意2）</summary>
-    <div class="row" style="margin-top:6px">${EXCLUSIVE.map(([n],k)=>`<button class="btn sm" data-act="addex" data-k="${k}">${n}<span class="hint num"> ${p.kind==="legion"?4:2}</span></button>`).join("")}</div>
-    <p class="hint">分類は「専用（2）」で入ります。全体攻撃の+0.5は反映済みです。${p.kind==="savant"?"サヴァントは部位を選んでください（最初は「部位なし」）。":""}</p></details>
+   ${EXCLUSIVE.length?`<details data-keep="exOpen" ${ui.exOpen?"open":""}><summary class="hint" style="cursor:pointer">手駒専用パーツ（悪意2）</summary>
+    <div class="row" style="margin-top:6px">${EXCLUSIVE.map(([n],k)=>`<button class="btn sm" data-act="addex" data-k="${k}">${esc(n)}<span class="hint num"> ${p.kind==="legion"?4:2}</span></button>`).join("")}</div>
+    <p class="hint">分類は「専用（2）」で入ります。全体攻撃の+0.5は反映済みです。${p.kind==="savant"?"サヴァントは部位を選んでください（最初は「部位なし」）。":""}</p></details>`:""}
    <div class="row"><button class="btn sm" data-act="addcustom">自作マニューバ（悪意1）</button>${sav?`<button class="btn sm" data-act="baseset">基本体サヴァント（基本パーツ一式）</button>`:""}${p.kind==="horror"?`<button class="btn sm" data-act="horrorbase">基本体ホラーから始める</button>`:""}</div>
-   ${p.kind==="horror"?`<p class="hint">基本体ホラー：悪意1・最大行動値8（【のうみそ】【1～2レベルの強化パーツ】【ほね】【はらわた】×2）。ここにパーツを足したり交換したりします。ホラーの悪意は2以上で作ります。</p>`:""}
-   ${sav?`<p class="hint">基本体サヴァント：悪意2・最大行動値9（ドールと同じ基本パーツ一式）。サヴァントは本来と別の箇所にパーツを置いてもよい（その箇所に合う名前や演出にする）。</p>`:""}
-   ${p.kind==="legion"?`<p class="hint">レギオンの基本は「ゾンビ」（最大行動値8）。図鑑のゾンビを複製して改造すると早いです。パーツの追加は通常の2倍の悪意（ゾンビが最初から持つパーツは通常どおり）。</p>
+   ${RNOTE[p.kind]?`<p class="hint">${esc(RNOTE[p.kind])}</p>`:""}
+   ${p.kind==="legion"?`
    <label class="f">パーツなしで悪意を使って上げる行動値（1につき悪意+1）<input id="p-actUp" data-pf="actUp" type="number" inputmode="numeric" min="0" value="${esc(p.actUp||"")}"></label>`:""}
    <p class="hint">自作マニューバは分類「悪意1」で入ります。強さに合わせて、行を開いて分類を選び直してください。</p>
-   <details><summary class="hint" style="cursor:pointer">オリジナル手駒の作り方（ルール）</summary><ul style="margin:4px 0 0;padding-left:1.2em;font-size:14px">${ORIGINAL_RULES.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
+   ${ORIGINAL_RULES.length?`<details><summary class="hint" style="cursor:pointer">オリジナル手駒の作り方（ルール）</summary><ul style="margin:4px 0 0;padding-left:1.2em;font-size:14px">${ORIGINAL_RULES.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}
   </div>`;
 }
 function calcBox(p){
@@ -828,6 +943,7 @@ function mansList(p){
 }
 function live(){
   const p=PC(),s=SC();
+  if(s&&!s.lib){const g=$("#tgt");if(g){g.textContent=tgtText(s);g.classList.toggle("over",tgtOver(s));}}
   if(p&&ui.view==="piece"){const c=$("#calc");if(c)c.innerHTML=calcBox(p);const pt=$("#ptot");if(pt)pt.textContent=fmt(s&&s.lib?malice(p):pieceTotal(p));}
   if(s){const t=$("#tot");if(t)t.textContent=fmt(scnTotal(s));}
 }
@@ -835,8 +951,21 @@ function live(){
 // ===== 操作 =====
 let armT=null;
 function arm(k){if(ui.armed===k)return true;ui.armed=k;clearTimeout(armT);armT=setTimeout(()=>{ui.armed=null;render();},3500);render();return false;}
-let toastT=null;
-function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600);}
+let toastT=null,undoFn=null;
+// act があれば、ボタンつきで長めに出す（「元に戻す」など）
+function toast(t,act){const el=$("#toast");
+  el.innerHTML=`<span>${esc(t)}</span>`+(act?`<button type="button" data-act="${esc(act.act)}">${esc(act.label)}</button>`:"");
+  if(!act)undoFn=null;
+  el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;if(act)undoFn=null;},act?8000:2600);}
+// 削除のあと8秒だけ「元に戻す」を出す。fn は結果の文を返す
+function offerUndo(msg,fn){toast(msg,{act:"undo",label:"元に戻す"});undoFn=fn;}
+// バックアップの中身（ルール資料を読み込んでいれば、それも入れる）
+function backupText(pretty){const o={scenarios:D.scenarios.map(({_new,...r})=>r)};if(RDOC)o.rules=RDOC;return pretty?JSON.stringify(o,null,1):JSON.stringify(o);}
+// 読み込みの重複を見分けるための指紋（id は比べない）
+const stripIds=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==="id"||k==="_new"?undefined:v));
+const fpScn=x=>JSON.stringify(stripIds(cleanImport(x)));
+const fpPiece=x=>JSON.stringify(stripIds(cleanImport({pieces:[x]}).pieces[0]));
+function setKind(p,to){p.kind=to;if(to!=="savant")p.mans.forEach(m=>m.loc="");}
 function showText(text,label,why){ui.fallback={text,label,why:why||""};render();
   setTimeout(()=>{const f=$("#fb");if(f){f.scrollIntoView({block:"center"});f.focus();f.select();}},50);}
 // ボタンを押したその場で（同期的に）コピーする。非同期のコピーだけだと、ブラウザによっては1回目が書き込まれないことがある
@@ -852,14 +981,15 @@ function legacyCopy(text){
   try{if(prev&&prev.focus)prev.focus({preventScroll:true});}catch(e){}
   return ok;
 }
-function copy(text,label,okMsg){
+function copy(text,label,okMsg,onOk){
   const fail=()=>showText(text,label,"自動でコピーできませんでした。");
+  const good=()=>{ui.fallback=null;if(onOk)try{onOk();}catch(e){}toast(okMsg);};
   const sync=legacyCopy(text);
   const hasApi=!!(navigator.clipboard&&navigator.clipboard.writeText);
-  if(!hasApi){if(sync){ui.fallback=null;toast(okMsg);}else fail();return;}
+  if(!hasApi){if(sync)good();else fail();return;}
   try{
-    navigator.clipboard.writeText(text).then(()=>{ui.fallback=null;toast(okMsg);},()=>{if(sync){ui.fallback=null;toast(okMsg);}else fail();});
-  }catch(e){if(sync){ui.fallback=null;toast(okMsg);}else fail();}
+    navigator.clipboard.writeText(text).then(good,()=>{if(sync)good();else fail();});
+  }catch(e){if(sync)good();else fail();}
 }
 function copyCc(text,label,simple){
   const err=checkCc(text);
@@ -875,9 +1005,9 @@ function cleanImport(s){
     malice:num(x.malice),maxAct:num(x.maxAct),area:AREAS.includes(x.area)?x.area:"地獄",second:!!x.second,count:num(x.count)||1,vary:!!x.vary,table:(x.table&&typeof x.table==="object")?x.table:{},desc:String(x.desc||""),
     reinf:!!x.reinf,actUp:num(x.actUp)||0,src:SRC[x.src]?x.src:undefined,target:(x.target===""||x.target==null||!isFinite(x.target))?"":num(x.target),
     mans:Array.isArray(x.mans)?x.mans.filter(m=>m&&typeof m==="object").map(m=>({n:String(m.n||""),t:String(m.t||"オート"),c:String(m.c||""),r:String(m.r||""),e:String(m.e||""),loc:LOCS.includes(m.loc)?m.loc:"",cls:(m.cls in CLSV)?m.cls:""})):[]});
-  return {id:"s_"+uid(),players:PLAYERS.includes(s.players)?s.players:3,name:String(s.name||"無題のシナリオ"),author:String(s.author||""),memo:String(s.memo||""),pieces:Array.isArray(s.pieces)?s.pieces.filter(x=>x&&typeof x==="object").map(P):[]};
+  return {id:"s_"+uid(),players:PLAYERS.includes(s.players)?s.players:3,target:(s.target===""||s.target==null||!isFinite(s.target))?"":num(s.target),name:String(s.name||"無題のシナリオ"),author:String(s.author||""),memo:String(s.memo||""),pieces:Array.isArray(s.pieces)?s.pieces.filter(x=>x&&typeof x==="object").map(P):[]};
 }
-function openPiece(s,id,from){ui.sid=s.id;ui.pid=id;ui.view="piece";ui.from=from||null;ui.openM=-1;ui.bulk="";ui.copyPid=null;render();window.scrollTo(0,0);}
+function openPiece(s,id,from){ui.kindAsk=null;ui.sid=s.id;ui.pid=id;ui.view="piece";ui.from=from||null;ui.openM=-1;ui.bulk="";ui.copyPid=null;render();window.scrollTo(0,0);}
 
 document.addEventListener("click",ev=>{
   const t=ev.target.closest("[data-act]");if(!t)return;
@@ -885,13 +1015,30 @@ document.addEventListener("click",ev=>{
   try{
   switch(a){
   case "go":{const v=t.dataset.v;if(v==="zukan"){ui.view="list";ui.tab="zukan";}else{ui.view=v;if(v==="list")ui.tab="scn";}
-      if(ui.view!=="piece")ui.from=null;ui.openM=-1;ui.bulk="";ui.fallback=null;ui.copyPid=null;if(s)delete s._new;render();window.scrollTo(0,0);}break;
+      if(ui.view!=="piece")ui.from=null;ui.kindAsk=null;ui.openM=-1;ui.bulk="";ui.fallback=null;ui.copyPid=null;if(s)delete s._new;render();window.scrollTo(0,0);}break;
   case "tab": ui.tab=t.dataset.v;ui.copyPid=null;ui.readOpen=false;render();break;
   case "tab2zukan": ui.view="list";ui.tab="zukan";ui.copyPid=null;render();window.scrollTo(0,0);break;
-  case "open": ui.sid=t.dataset.id;ui.view="scn";ui.from=null;ui.fallback=null;ui.copyPid=null;ui.readOpen=false;render();window.scrollTo(0,0);break;
+  case "open": ui.infoOpen=false;ui.sid=t.dataset.id;ui.view="scn";ui.from=null;ui.fallback=null;ui.copyPid=null;ui.readOpen=false;render();window.scrollTo(0,0);break;
   case "newscn":{const n={id:"s_"+uid(),name:"",author:"",memo:"",pieces:[],_new:true};D.scenarios.push(n);ui.sid=n.id;ui.view="scn";persist(n);render();setTimeout(()=>{const i=$("#s-name");if(i)i.focus();},30);}break;
   case "sample":{const n=sample();D.scenarios.push(n);persist(n);render();}break;
-  case "delscn": if(arm("delscn")){D.scenarios=D.scenarios.filter(x=>x!==s);ui.armed=null;ui.view="list";ui.tab="scn";saveLocal();render();}break;
+  case "delscn": if(arm("delscn")){const i=D.scenarios.indexOf(s),nm=s.name||"無題のシナリオ";
+      D.scenarios=D.scenarios.filter(x=>x!==s);ui.armed=null;ui.view="list";ui.tab="scn";saveLocal();render();
+      offerUndo(`「${nm}」を削除しました`,()=>{if(D.scenarios.some(x=>x.id===s.id))return "もう元に戻っています";
+        D.scenarios.splice(Math.min(Math.max(0,i),D.scenarios.length),0,s);persist(s);render();return `「${nm}」を元に戻しました`;});}break;
+  case "undo":{if(!undoFn){toast("元に戻せるものがありません");break;}const f=undoFn;undoFn=null;toast(f());}break;
+  case "dupscn":{if(!s||s.lib)break;const c=JSON.parse(JSON.stringify(s));c.id="s_"+uid();delete c._new;c.name=(s.name||"無題のシナリオ")+"（複製）";
+      c.pieces.forEach(x=>x.id=uid());D.scenarios.splice(D.scenarios.indexOf(s)+1,0,c);delete s._new;ui.sid=c.id;persist(c);render();window.scrollTo(0,0);
+      toast(`「${c.name}」を作りました。いま開いているのは複製のほうです`);}break;
+  case "pup": case "pdown":{const f=findPiece(t.dataset.id);if(!f||f.s.lib)break;const ps=f.s.pieces,k=srcOf(f.p);
+      const same=ps.filter(x=>srcOf(x)===k),j=same.indexOf(f.p)+(a==="pup"?-1:1);if(j<0||j>=same.length)break;
+      const a1=ps.indexOf(f.p),a2=ps.indexOf(same[j]);[ps[a1],ps[a2]]=[ps[a2],ps[a1]];persist(f.s);render();}break;
+  case "sheet": if(!s)break;ui.view="sheet";ui.copyPid=null;ui.fallback=null;render();window.scrollTo(0,0);break;
+  case "print": try{window.print();}catch(e){toast("印刷を開けませんでした。ブラウザのメニューから印刷してください");}break;
+  case "bksnooze": ui.bkSnooze=true;render();break;
+  case "ruleerrclose": ui.ruleErr=null;render();break;
+  case "ruleoff": if(arm("ruleoff")){applyRules(null);const ok=saveRules();ui.armed=null;ui.ruleMsg="";render();toast(ok?"ルール資料をこのブラウザから外しました":"外しましたが、保存できなかったので、開き直すと戻ることがあります");}break;
+  case "kindgo":{const k=ui.kindAsk;ui.kindAsk=null;if(!k||!p||k.pid!==p.id||t.dataset.v==="no"){render();break;}
+      if(t.dataset.v==="one"){p.count=1;p.vary=false;}setKind(p,k.to);persist(s);render();toast(`${KINDS[k.to]}に変えました${t.dataset.v==="one"?"（数は1）":""}`);}break;
   case "copyto": ui.copyPid=ui.copyPid===t.dataset.id?null:t.dataset.id;render();break;
   case "copydo":{const f=findPiece(t.dataset.id);const sel=$("#cp-to");
       if(!f||!sel){toast("コピーする手駒が見つかりませんでした");ui.copyPid=null;render();break;}
@@ -929,8 +1076,12 @@ document.addEventListener("click",ev=>{
   case "newpiece":{const n=newPiece();n.src="official";s.pieces.push(n);persist(s);openPiece(s,n.id,null);setTimeout(()=>{const i=$("#p-name");if(i)i.focus();},30);}break;
   case "edit": openPiece(s,t.dataset.id,null);break;
   case "dup":{const f=findPiece(t.dataset.id);if(!f)break;const c=JSON.parse(JSON.stringify(f.p));c.id=uid();c.name+="（複製）";f.s.pieces.splice(f.s.pieces.indexOf(f.p)+1,0,c);persist(f.s);render();toast("複製しました");}break;
-  case "delpiece": if(arm("delpiece")){const bt=backT();s.pieces=s.pieces.filter(x=>x!==p);ui.armed=null;if(bt==="zukan"){ui.view="list";ui.tab="zukan";}else ui.view="scn";ui.from=null;persist(s);render();toast("削除しました");}break;
-  case "kind": p.kind=t.dataset.v;if(p.kind!=="savant")p.mans.forEach(m=>m.loc="");persist(s);render();break;
+  case "delpiece": if(arm("delpiece")){const bt=backT(),i=s.pieces.indexOf(p),sid=s.id,nm=p.name||"名前なし";s.pieces=s.pieces.filter(x=>x!==p);ui.armed=null;if(bt==="zukan"){ui.view="list";ui.tab="zukan";}else ui.view="scn";ui.from=null;persist(s);render();
+      offerUndo(`「${nm}」を削除しました`,()=>{const dst=D.scenarios.find(x=>x.id===sid);if(!dst)return "戻す先のシナリオがないので、元に戻せませんでした";
+        if(dst.pieces.some(x=>x.id===p.id))return "もう元に戻っています";dst.pieces.splice(Math.min(Math.max(0,i),dst.pieces.length),0,p);persist(dst);render();return `「${nm}」を元に戻しました`;});}break;
+  case "kind":{const to=t.dataset.v;if(!KINDS[to]||to===p.kind)break;
+      if(p.kind==="legion"&&Math.round(cnt(p))>1){ui.kindAsk={pid:p.id,to};render();break;}
+      ui.kindAsk=null;setKind(p,to);persist(s);render();}break;
   case "mode": p.mode=t.dataset.v;if(p.mode==="calc")p.mans.forEach(m=>{if(!m.cls)m.cls=guessCls(m.n,m.loc);});persist(s);render();break;
   case "addman": p.mans.push({n:"",t:"アクション",c:"",r:"",e:"",loc:p.kind==="savant"?"頭":"",cls:""});ui.openM=p.mans.length-1;persist(s);render();setTimeout(()=>{const i=$("#m"+ui.openM+"-n");if(i)i.focus();},30);break;
   case "addcustom": p.mans.push({n:"",t:"アクション",c:"2",r:"0",e:"",loc:p.kind==="savant"?"腕":"",cls:"汎用:悪意1"});ui.openM=p.mans.length-1;persist(s);render();setTimeout(()=>{const i=$("#m"+ui.openM+"-n");if(i){i.focus();i.scrollIntoView({block:"center"});}},30);break;
@@ -956,7 +1107,9 @@ document.addEventListener("click",ev=>{
       BASESET.forEach(([l,n])=>{seen[n]=(seen[n]||0)+1;const def=PARTS[l].find(x=>x[0]===n);
         if(have(n)<seen[n]&&canAdd(p,n)){p.mans.push(partMan(p,l,def));add++;}else skip++;});
       ui.openM=-1;persist(s);render();toast(add?`基本パーツを${add}個足しました${skip?`（すでにある${skip}個は足していません）`:""}`:"基本パーツはすべて入っています");}break;
-  case "delman": p.mans.splice(+t.dataset.i,1);ui.openM=-1;persist(s);render();break;
+  case "delman":{const i=+t.dataset.i,m=p.mans[i];if(!m)break;const pid=p.id;p.mans.splice(i,1);ui.openM=-1;persist(s);render();
+      offerUndo(`【${m.n||"名前なし"}】の行を削除しました`,()=>{const f=findPiece(pid);if(!f)return "戻す先の手駒がないので、元に戻せませんでした";
+        if(f.p.mans.includes(m))return "もう元に戻っています";f.p.mans.splice(Math.min(i,f.p.mans.length),0,m);persist(f.s);render();return `【${m.n||"名前なし"}】の行を元に戻しました`;});}break;
   case "mup": case "mdown":{const i=+t.dataset.i,j=a==="mup"?i-1:i+1;if(j<0||j>=p.mans.length)break;[p.mans[i],p.mans[j]]=[p.mans[j],p.mans[i]];ui.openM=j;persist(s);render();}break;
   case "bulkadd":{const txt=$("#bulk").value;const add=parseLines(txt,p.kind);
       if(!add.length){toast("読み取れる行がありませんでした。【名前】《タイミング/コスト/射程》効果 の形で書いてください");break;}
@@ -967,27 +1120,36 @@ document.addEventListener("click",ev=>{
   case "fbsel":{const f=$("#fb");if(f){f.focus();f.select();f.setSelectionRange(0,f.value.length);}}break;
   case "fbcopy": if(ui.fallback)copy(ui.fallback.text,ui.fallback.label,`「${ui.fallback.label}」をコピーしました`);break;
   case "closefb": ui.fallback=null;render();break;
-  case "exportfile":{const text=JSON.stringify({scenarios:D.scenarios.map(({_new,...r})=>r)},null,1);
+  case "exportfile":{const text=backupText(true);
       const d=new Date(),pad=n=>String(n).padStart(2,"0");
-      const name=`tegoma-hyouhonkan-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+      const name=`${PFX}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
       try{const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
         const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`「${name}」を書き出しました`);}
+        setTimeout(()=>URL.revokeObjectURL(url),4000);markBackup();render();toast(`「${name}」を書き出しました`);}
       catch(e){showText(text,"全シナリオと図鑑","ファイルに書き出せませんでした。");}}break;
   case "brokencopy": if(ui.loadErr)copy(ui.loadErr.raw,"読み込めなかったデータ","元の文字をコピーしました");break;
   case "brokenclose": ui.loadErr=null;render();break;
-  case "exportall": copy(JSON.stringify({scenarios:D.scenarios.map(({_new,...r})=>r)}),"全シナリオと図鑑","全シナリオと手駒図鑑をコピーしました");break;
+  case "exportall": copy(backupText(false),"全シナリオと図鑑","全シナリオと手駒図鑑をコピーしました",()=>{markBackup();if(ui.view==="list")render();});break;
   case "import":{ui.importText=$("#imp").value;let d;
       try{d=JSON.parse(ui.importText);}catch(e){ui.importMsg="読み込めない文字です。コピーした全体を貼ってください";ui.armed=null;render();break;}
+      // ルール資料のファイルだけを貼ったとき
+      if(d&&!Array.isArray(d)&&d.kind==="tegoma-rules"){const r=takeRules(d);ui.importMsg=r.msg;if(r.ok)ui.importText="";ui.armed=null;ui.ruleMsg="";render();break;}
       const arr=Array.isArray(d)?d:d&&Array.isArray(d.scenarios)?d.scenarios:d&&d.pieces?[d]:null;
-      const ok=arr&&arr.filter(x=>x&&typeof x==="object");
-      if(!ok||!ok.length){ui.importMsg="シナリオが見つかりません";render();break;}
+      const ok=(arr||[]).filter(x=>x&&typeof x==="object");
+      const rulesIn=d&&!Array.isArray(d)&&d.rules&&typeof d.rules==="object"?d.rules:null;
+      if(!ok.length&&!rulesIn){ui.importMsg="シナリオが見つかりません";render();break;}
       if(!arm("import"))break;
-      let ns=0,np=0;
+      // 中身がまったく同じシナリオ・図鑑の手駒は飛ばす（同じバックアップを2回読んでも二重にならない）
+      let ns=0,np=0,skip=0;const seenS=new Set(scnList().map(fpScn)),seenP=new Map();
+      const libSet=l=>{if(!seenP.has(l.id))seenP.set(l.id,new Set(l.pieces.map(fpPiece)));return seenP.get(l.id);};
       ok.forEach(x=>{const n=cleanImport(x);
-        if(x.lib||x.id===LIB){const l=libFor(x);l.pieces.push(...n.pieces);np+=n.pieces.length;persist(l);}
-        else{D.scenarios.push(n);persist(n);ns++;}});
-      ui.importText="";ui.importMsg=`シナリオ${ns}件${np?`・図鑑の手駒${np}件`:""}を追加しました`;ui.armed=null;render();}break;
+        if(x.lib||x.id===LIB){const l=libFor(x),st=libSet(l);let add=0;
+          n.pieces.forEach(pc=>{const f=fpPiece(pc);if(st.has(f)){skip++;return;}st.add(f);l.pieces.push(pc);np++;add++;});if(add)persist(l);}
+        else{const f=fpScn(n);if(seenS.has(f)){skip++;return;}seenS.add(f);D.scenarios.push(n);persist(n);ns++;}});
+      let msg=ns||np?`シナリオ${ns}件${np?`・図鑑の手駒${np}件`:""}を追加しました`:(ok.length?"追加したものはありません":"");
+      if(skip)msg+=`（すでにある同じもの${skip}件は飛ばしました）`;
+      if(rulesIn){const r=takeRules(rulesIn);msg+=(msg?"。":"")+(r.ok?r.msg:"ルール資料は読み込めませんでした（"+r.msg+"）");}
+      ui.importText="";ui.importMsg=msg;ui.armed=null;render();}break;
   }
   }catch(e){console.error(e);toast("うまく動きませんでした。もう一度試すか、画面を開き直してください");try{render();}catch(_){}}
 });
@@ -996,6 +1158,7 @@ document.addEventListener("toggle",ev=>{
   if(!d.classList||!d.classList.contains("man"))return;
   const i=+d.dataset.mi;if(d.open)ui.openM=i;else if(ui.openM===i)ui.openM=-1;
 },true);
+const NOBLANK=["maxAct","count","malice"];
 function onField(ev){
   const t=ev.target,s=SC(),p=PC();
   if(t.id==="p-book"&&ev.type==="change"){const from=SC(),p0=PC(),to=libs().find(x=>x.id===t.value);
@@ -1010,7 +1173,11 @@ function onField(ev){
   if(t.dataset.pt&&p){p.table=p.table||{};p.table[t.dataset.pt]=t.value===""?"":num(t.value);persist(s);live();return;}
   if(t.id==="imp"){ui.importText=t.value;return;}
   if(t.dataset.set){SET[t.dataset.set]=t.checked;saveSet();return;}
+  if(t.dataset.sf==="target"&&s){s.target=t.value.trim()===""?"":num(t.value);persist(s);live();return;}
   if(t.dataset.sf&&s){s[t.dataset.sf]=t.value;persist(s);if(t.dataset.sf==="name"){const h=$("#top h1");if(h)h.textContent=t.value||"無題のシナリオ";}return;}
+  // 数・最大行動値・悪意は空欄にしない。入力中の空欄は無視し、離れたときに元の値へ戻す
+  if(t.dataset.pf&&p&&NOBLANK.includes(t.dataset.pf)&&t.type!=="checkbox"&&t.value.trim()===""){
+    if(ev.type==="change"){t.value=p[t.dataset.pf]??"";toast("空欄にはできないので、元の値に戻しました");}return;}
   if(t.dataset.pf&&p){const k=t.dataset.pf;p[k]=t.type==="checkbox"?t.checked:k==="target"?(t.value===""?"":num(t.value)):(["maxAct","count","malice","actUp"].includes(k)?num(t.value):t.value);persist(s);live();if(t.dataset.re&&ev.type==="change")render();return;}
   if(t.dataset.mf&&p){const i=+t.dataset.mi,m=p.mans[i],k=t.dataset.mf;if(!m)return;m[k]=t.value;
     if(k==="n"&&p.mode==="calc"&&!m.cls){const g=guessCls(m.n,m.loc);if(g){m.cls=g;const sel=$(`#m${i}-cls`);if(sel)sel.value=g;}}
@@ -1022,6 +1189,18 @@ function onField(ev){
   }
 }
 document.addEventListener("input",onField);
+// ルール資料ファイルを選んだとき
+document.addEventListener("change",ev=>{
+  const t=ev.target;if(t.id!=="rulefile")return;
+  const f=t.files&&t.files[0];t.value="";if(!f)return;
+  const done=m=>{ui.ruleMsg=m;ui.ruleOpen=true;render();toast(m);};
+  if(f.size>2*1024*1024){done("ファイルが大きすぎます。ルール資料のファイルか確かめてください");return;}
+  const rd=new FileReader();
+  rd.onload=()=>{let o;try{o=JSON.parse(String(rd.result||""));}catch(e){done("ルール資料として読めませんでした（形が崩れています）");return;}
+    const r=takeRules(o&&o.kind!=="tegoma-rules"&&o.rules?o.rules:o);done(r.msg);};
+  rd.onerror=()=>done("ファイルを読めませんでした");
+  try{rd.readAsText(f,"utf-8");}catch(e){done("ファイルを読めませんでした");}
+});
 document.addEventListener("change",ev=>{
   const t=ev.target;if(t.id!=="impfile")return;
   const f=t.files&&t.files[0];t.value="";if(!f)return;
@@ -1031,7 +1210,7 @@ document.addEventListener("change",ev=>{
   rd.onerror=()=>{ui.importMsg="ファイルを読めませんでした";render();};
   try{rd.readAsText(f,"utf-8");}catch(e){ui.importMsg="ファイルを読めませんでした";render();}
 });
-document.addEventListener("change",ev=>{const t=ev.target;if(t.tagName==="SELECT"||t.type==="checkbox")onField(ev);});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.tagName==="SELECT"||t.type==="checkbox"||(t.dataset&&NOBLANK.includes(t.dataset.pf)&&t.value.trim()===""))onField(ev);});
 
 try{loadLocal();render();}
 catch(e){console.error(e);
