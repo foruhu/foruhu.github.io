@@ -93,6 +93,30 @@ textarea{min-height:64px;resize:vertical}
 .photomsg.ng{color:#f2b3ad}
 .photoprev{display:block;max-width:180px;max-height:180px;border:1px solid var(--line);margin:4px 0}
 #ghimg{margin-top:6px;margin-bottom:4px}
+.sysother{margin-top:6px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);margin:2px 0 6px;cursor:pointer}
+.chk input{accent-color:#c9a45c;width:18px;height:18px;margin:0}
+.cardprev{display:block;width:100%;max-width:480px;height:auto;border:1px solid var(--line);margin:4px 0 6px;background:#0b0e1a}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.pics:empty{display:none}
+.pic{width:92px}
+.pic img{display:block;width:92px;height:92px;object-fit:cover;border:1px solid var(--line);background:#00000040}
+.pic button{margin-top:3px;width:100%;min-height:30px;font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);cursor:pointer}
+#repphoto:focus-visible+label{outline:2px solid var(--fox);outline-offset:2px}
+.cnt{display:block;font-size:11.5px;color:var(--faded);margin-top:3px;text-align:right}
+.cnt.over{color:#f2b3ad}
+#remake{margin-top:6px}
+.row2{display:flex;flex-wrap:wrap;gap:0 12px}
+.row2 .f{flex:1 1 150px;min-width:0}
+.deco{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;font-size:12px;color:var(--faded)}
+.deco button{min-height:34px;min-width:40px;font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:0 10px;cursor:pointer}
+.deco button:focus-visible{outline:2px solid var(--fox);outline-offset:2px}
+.fb{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line)}
+.fb p{margin:0 0 4px;font-size:12.5px;color:var(--faded);line-height:1.8}
+.fb .acts{margin:6px 0}
+#nofb{margin-top:8px}
+.how.steps{margin:4px 0 8px;max-width:none}
+#fbsteps{margin-top:6px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;text=%E2%80%B9%20%E3%83%9B%E3%83%BC%E3%83%A0&amp;display=swap">
 </head>
@@ -104,7 +128,7 @@ textarea{min-height:64px;resize:vertical}
 <span class="la" aria-hidden="true">SCRIBERE</span>
 <h1><svg class="fire" viewBox="-10 -15 20 30" aria-hidden="true"><path fill="#8fd3ff" d="M0,-14 C6,-6 9,0 9,5 C9,11 4,14 0,14 C-4,14 -9,11 -9,5 C-9,0 -4,-4 -2,-9 C-1,-5 1,-3 2,-2 C3,-6 2,-10 0,-14 Z"/></svg>記録を書く</h1>
 <div class="rule" aria-hidden="true"><span></span>✦<span></span></div>
-<p class="lead">入力欄に書くと、記録の書（kiroku.txt）に貼る1行ができます。</p>
+<p class="lead">入力欄に書くと、記録の書（kiroku.txt）に貼る1行ができます。いちばん下から、画像つきの通過報告も出せます。</p>
 <p class="back2"><a href="../">‹ 通過記録にもどる</a></p>
 </header>
 <p class="mine" id="mine" aria-live="polite"></p>
@@ -145,9 +169,9 @@ textarea{min-height:64px;resize:vertical}
 <span class="hint" id="h-yomi">ページには出ません。あいうえお順で並べるのに使います。</span>
 </div>
 <div class="f">
-<label for="sys">システム</label>
-<input type="text" id="sys" list="dl-sys" autocomplete="off">
-<datalist id="dl-sys"></datalist>
+<label for="syssel">システム</label>
+<select id="syssel"><option value="">（書かない）</option></select>
+<input type="text" id="sys" class="sysother" autocomplete="off" aria-label="システム名（手で書く）" placeholder="例：インセイン" hidden>
 </div>
 <div class="f">
 <span class="lab" id="l-role">KP/PL</span>
@@ -205,6 +229,58 @@ textarea{min-height:64px;resize:vertical}
 </div>
 <p class="copymsg" id="copymsg" aria-live="polite"></p>
 <button type="button" class="bt sub2" id="reset">入力欄を空にする</button>
+</section>
+
+<section class="box" aria-labelledby="h-rep">
+<h2 id="h-rep">Xに通過報告を投稿する</h2>
+<p class="mode">上の欄から、Xに出す報告の文と画像を作ります。ネタバレ感想は入りません。</p>
+<div class="f">
+<div class="row2">
+<div class="f"><label for="reptpl">文の形</label>
+<select id="reptpl"><option value="plain">すっきり</option><option value="frame">罫線で囲む</option><option value="head">見出しと項目</option></select></div>
+<div class="f"><label for="repkei">作者の敬称</label>
+<select id="repkei"><option value="">なし</option><option value="様">様</option><option value="さん">さん</option></select></div>
+</div>
+<label for="reptext">報告の文</label>
+<textarea id="reptext" rows="7" aria-describedby="repcnt h-reptext"></textarea>
+<span class="cnt" id="repcnt" aria-live="polite"></span>
+<div class="deco" role="group" aria-label="飾りを入れる"><span>飾りを入れる：</span><button type="button" data-deco="━━━━━━━━━━">罫線</button><button type="button" data-deco="✦">✦</button><button type="button" data-deco="◆">◆</button><button type="button" data-deco="▓▒░">▓▒░</button><button type="button" data-deco="░▒▓">░▒▓</button></div>
+<span class="hint" id="h-reptext">上の欄を書くと自動で変わります。ここを書き直したら、そのまま使います。</span>
+<button type="button" class="bt sub2" id="remake" hidden>上の欄から作り直す</button>
+</div>
+<div class="f">
+<label for="reptag">いつも付ける言葉（タグなど）</label>
+<input type="text" id="reptag" autocomplete="off" placeholder="例：#TRPG通過報告" aria-describedby="h-reptag">
+<span class="hint" id="h-reptag">報告の文の最後に付きます。この端末に覚えておきます。</span>
+</div>
+<div class="f">
+<span class="lab">添える画像（4枚まで）</span>
+<label class="chk"><input type="checkbox" id="usecard" checked>報告カードを付ける</label>
+<img id="cardprev" class="cardprev" alt="報告カード" hidden>
+<p class="photomsg" id="cardmsg" aria-live="polite"></p>
+<div class="pics" id="pics"></div>
+<input type="file" id="repphoto" accept="image/*" class="vh">
+<label class="bt sub2 pickbt" for="repphoto">写真を足す</label>
+<p class="photomsg" id="picmsg" aria-live="polite"></p>
+<span class="hint">上の「写真を選ぶ」で軽くした写真や、直している記録の画像も、ここに入ります。KPや同卓者の名前が写った画像、ほかの人が描いた絵、ネタバレの入った画像は、出してよいか確かめてから。</span>
+</div>
+<ol class="how steps" id="xsteps">
+<li>「<b>Xに投稿する</b>」を押す</li>
+<li>出てきた共有の画面で「<b>X</b>」を選ぶ（見当たらないときは「その他」から）</li>
+<li>画像と文が入ったXの投稿画面が開くので、確かめて「<b>ポスト</b>」を押す</li>
+</ol>
+<div class="acts">
+<button type="button" class="bt main" id="share" disabled>Xに投稿する</button>
+<button type="button" class="bt" id="repcopy" disabled>文をコピー</button>
+</div>
+<p class="copymsg" id="repmsg" aria-live="polite"></p>
+<div class="fb" id="fb" hidden>
+<p id="fbwhy"></p>
+<ol class="how steps" id="fbsteps"></ol>
+<div class="acts" id="fbsave"></div>
+<a class="bt main" id="xopen" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">Xの投稿画面を開く ⟶</a>
+</div>
+<button type="button" class="bt sub2" id="nofb">共有の画面を使わずに投稿する</button>
 </section>
 <noscript><p class="msg">この頁を使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
 <footer class="colophon">© 狐狼</footer>
@@ -350,6 +426,7 @@ function build(){
   copyMsg.textContent="";copyMsg.className="copymsg";
   renderMode();
   saveDraft();
+  refreshReport();
   return out.value;
 }
 function showList(box,cls,items){
@@ -368,15 +445,16 @@ function renderMode(){
 function setFields(r){
   F.d1.value=r&&r.start?isoDay(r.start):"";
   F.d2.value=r&&r.end&&r.start&&r.end.key!==r.start.key?isoDay(r.end):"";
-  F.name.value=r?r.name:"";F.yomi.value=r?r.yomi:"";F.sys.value=r?r.sys:"";
+  F.name.value=r?r.name:"";F.yomi.value=r?r.yomi:"";syncSys(r?r.sys:"");
   setRole(r?r.role:"PL");
   F.frm.value=r?r.form:"";F.author.value=r?r.author:"";F.note.value=r?r.note:"";F.spoil.value=r?r.spoil:"";F.imgs.value=r?r.imagesRaw:"";
 }
 function choose(idx){
   var r=records[idx];
-  if(!r){editing=null;pick.value="";build();return}
+  if(!r){editing=null;pick.value="";loadRecPics(null);build();return}
   editing={line:r.line,raw:r.raw};
   setFields(r);
+  loadRecPics(r);
   var b=build();
   if(r.dateRaw&&!r.start)showList(fixesEl,"fixes",["この記録の日付「"+r.dateRaw+"」が読めなかったので、日付は空にしています。"]);
   return b;
@@ -422,6 +500,7 @@ function loadDraft(){
 function applyDraft(d){
   Object.keys(F).forEach(function(k){if(typeof d[k]==="string")F[k].value=d[k]});
   setRole(typeof d.role==="string"?d.role:"PL");
+  syncSys(F.sys.value);
 }
 function clearDraft(){try{localStorage.removeItem(DRAFT)}catch(e){}}
 
@@ -451,13 +530,13 @@ function load(){
     if(done)return;done=true;clearTimeout(timer);
     var p=parse(text);records=p.list;
     var sys=[],frm=[];records.forEach(function(r){if(r.sys)sys.push(r.sys);if(r.form)frm.push(r.form)});
-    fillList("dl-sys",SYS_DEFAULT.concat(sys));fillList("dl-frm",FRM_DEFAULT.concat(frm));
+    fillSys(sys);fillList("dl-frm",FRM_DEFAULT.concat(frm));
     fillPick();pickWrap.hidden=false;
     loadMsg.textContent=records.length+"件の記録を読みました。"+(p.bad.length?"（うまく読めない行が"+p.bad.length+"行あります。通過記録のページの下に行番号が出ます）":"");
     // 下書きで前の記録を直していたら、その行がまだ同じときだけ続きにする
     if(pendingEdit){
       var hit=null;records.forEach(function(r,i){if(r.line===pendingEdit.line&&r.raw===pendingEdit.raw)hit=i});
-      if(hit!=null){editing={line:pendingEdit.line,raw:pendingEdit.raw};pick.value=String(hit)}
+      if(hit!=null){editing={line:pendingEdit.line,raw:pendingEdit.raw};pick.value=String(hit);loadRecPics(records[hit])}
       else{editing=null;loadMsg.textContent+=" 直していた行が変わっていたので、新しい記録として続けます。"}
       pendingEdit=null;
     }
@@ -553,6 +632,7 @@ photo.addEventListener("change",function(){
     photoShare.hidden=!(lastFile&&navigator.canShare&&navigator.share&&(function(){try{return navigator.canShare({files:[lastFile]})}catch(e){return false}})());
     photoOut.hidden=false;
     var added=addImageName(name);
+    addPicWebp(r.blob,name,"photo").then(function(o){if(o.added)picmsg("上で選んだ写真を、通過報告にも入れました。"+(o.webp?"投稿用はWebPにしました。":webpNote()))});
     pmsg("「"+name+"」にしました（"+kb(file.size)+" → "+kb(r.blob.size)+"、"+r.w+"×"+r.h+"）。"+(r.filled?"透明なところは暗い色で埋めました。":"")+(r.blob.size>MAX_BYTES?"まだ少し重めです。":"")+(added?"画像の名前の欄に入れました。":"画像はもう3枚なので、名前の欄には入れていません。")+"「画像を保存」してから、GitHubに上げてください。");
   }).catch(function(why){
     pmsg(why==="decode"?"この写真は読み込めませんでした。JPEGかPNGの写真を選んでください（iPhoneの写真はSafariなら読めます）。":"このブラウザでは写真を軽くできません。画像をそのまま上げることもできますが、重いとページが遅くなります。",true);
@@ -564,15 +644,470 @@ photoShare.addEventListener("click",function(){
   catch(e){pmsg("共有できませんでした。「画像を保存」を使ってください。",true)}
 });
 
+// ── システムを選ぶ（いつものものは選ぶだけ。ないものは「その他」で手で書く） ──
+var sysSel=$("syssel"),OTHER="__other";
+var SYS_LABEL={"CoC":"CoC（版を書かない）"};
+function fillSys(extra){
+  var keep=F.sys.value,seen={},list=[],cnt={};
+  SYS_DEFAULT.forEach(function(v){if(!seen[v]){seen[v]=1;list.push(v)}});
+  (extra||[]).forEach(function(v){if(v&&!seen[v])cnt[v]=(cnt[v]||0)+1});
+  Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||(a<b?-1:a>b?1:0)}).forEach(function(v){list.push(v)});
+  sysSel.textContent="";
+  var o=el("option",null,"（書かない）");o.value="";sysSel.appendChild(o);
+  list.forEach(function(v){var o=el("option",null,SYS_LABEL[v]||v);o.value=v;sysSel.appendChild(o)});
+  o=el("option",null,"その他（手で書く）");o.value=OTHER;sysSel.appendChild(o);
+  syncSys(keep,false);
+}
+function hasSys(v){if(!v||v===OTHER)return false;for(var i=0;i<sysSel.options.length;i++)if(sysSel.options[i].value===v)return true;return false}
+// force=false のときは、「その他」を選んでまだ何も書いていない状態をそのままにする
+function syncSys(v,force){
+  v=String(v||"");F.sys.value=v;
+  if(force===false&&!v&&sysSel.value===OTHER&&!F.sys.hidden)return;
+  if(!v){sysSel.value="";F.sys.hidden=true}
+  else if(hasSys(v)){sysSel.value=v;F.sys.hidden=true}
+  else{sysSel.value=OTHER;F.sys.hidden=false}
+}
+sysSel.addEventListener("change",function(){
+  if(sysSel.value===OTHER){
+    if(hasSys(F.sys.value))F.sys.value="";
+    F.sys.hidden=false;try{F.sys.focus()}catch(e){}
+  }else{F.sys.value=sysSel.value;F.sys.hidden=true}
+  build();
+});
+
+// ── 通過報告（報告の文と、報告カードの画像を作って、共有の画面に渡す） ──
+var repTpl=$("reptpl"),repKei=$("repkei"),repText=$("reptext"),repCnt=$("repcnt"),remake=$("remake"),repTag=$("reptag"),useCard=$("usecard"),cardPrev=$("cardprev"),cardMsg=$("cardmsg"),picsEl=$("pics"),repPhoto=$("repphoto"),picMsg=$("picmsg"),shareBtn=$("share"),repCopy=$("repcopy"),repMsg=$("repmsg"),fb=$("fb"),fbWhy=$("fbwhy"),fbSave=$("fbsave"),xOpen=$("xopen");
+var TAGKEY="tsuuka-kaku-tag",PIC_MAX=4,X_MAX=280,IMG_DIR="../img/",ICON_DIR="../../img/";
+var repEdited=false,lastAuto="",card=null,cardBusy=false,cardTimer=null,cardSeq=0,pics=[],icons={},recSeq=0,fbWhyText="";
+function rmsg(t,ng){repMsg.textContent=t;repMsg.className="copymsg"+(ng?" ng":"")}
+function cmsg(t,ng){cardMsg.textContent=t;cardMsg.className="photomsg"+(ng?" ng":"")}
+function picmsg(t,ng){picMsg.textContent=t;picMsg.className="photomsg"+(ng?" ng":"")}
+function cur(){
+  var x=[],a=parseDay(F.d1.value),b=F.d2.value?parseDay(F.d2.value):null;
+  return {start:a,end:a&&b&&b.key>a.key?b:null,name:clean(F.name.value,"",x,{noBrace:true}),sys:clean(F.sys.value,"",x),role:roleVal(),form:clean(F.frm.value,"",x),author:clean(F.author.value,"",x),note:clean(F.note.value,"",x)};
+}
+// 報告の文。ネタバレ感想・KPや同卓者の名前・生還は入れない
+// 文の形：plain（すっきり）／frame（罫線で囲む）／head（見出しと項目）
+function makeReport(v){
+  if(!v.name)return "";
+  var tpl=repTpl.value,kei=repKei.value,au=v.author?v.author+kei:"",lines;
+  var done=v.role==="KP"?"KPしました":"通過しました",date=v.start?fmtDate({start:v.start,end:v.end}):"";
+  var how=[v.role,v.form].filter(Boolean).join("・");
+  if(tpl==="frame"){
+    lines=["┏━━━━━━━━━━━━┓","　"+(v.sys?v.sys+" ":"")+"『"+v.name+"』"];
+    if(au)lines.push("　作："+au);
+    if(how||date)lines.push("　"+[how,date].filter(Boolean).join("　"));
+    lines.push("┗━━━━━━━━━━━━┛",done);
+  }else if(tpl==="head"){
+    lines=["▓▒░ 通過記録 ░▒▓","『"+v.name+"』"];
+    if(v.sys)lines.push("◆システム："+v.sys);
+    if(au)lines.push("◆作："+au);
+    if(how)lines.push("◆"+(v.role?"":"形式：")+how);
+    if(date)lines.push("◆日付："+date);
+    lines.push(done);
+  }else{
+    lines=[(v.sys?v.sys+" ":"")+"『"+v.name+"』"+(au?"（作："+au+"）":""),done+(v.form?"（"+v.form+"）":"")];
+  }
+  if(v.note)lines.push("",v.note);
+  var tag=repTag.value.trim();if(tag)lines.push("",tag);
+  return lines.join("\n");
+}
+// Xの文字数（日本語は1字を2と数える。上限280）
+function xLen(s){
+  var n=0;
+  for(var i=0;i<s.length;i++){
+    var c=s.charCodeAt(i);
+    if(c>=0xD800&&c<=0xDBFF){i++;n+=2;continue}
+    n+=(c<=0x10FF||(c>=0x2000&&c<=0x200D)||(c>=0x2010&&c<=0x201F)||(c>=0x2032&&c<=0x2037))?1:2;
+  }
+  return n;
+}
+function showCount(){
+  var t=repText.value.trim(),n=xLen(t);
+  if(!t){repCnt.textContent="";repCnt.className="cnt";return}
+  if(n>X_MAX){repCnt.textContent="Xの文字数 "+n+" / "+X_MAX+"：約"+Math.ceil((n-X_MAX)/2)+"字（全角）多すぎます。短くしてください。";repCnt.className="cnt over"}
+  else{repCnt.textContent="Xの文字数 "+n+" / "+X_MAX+"：あと約"+Math.floor((X_MAX-n)/2)+"字（全角）書けます。";repCnt.className="cnt"}
+}
+function refreshReport(){
+  if(!repText)return;
+  var v=cur(),t=makeReport(v);
+  if(!repEdited)repText.value=t;
+  lastAuto=t;
+  showCount();scheduleCard();updateButtons();
+}
+function files(){
+  var fs=[];
+  if(useCard.checked&&card)fs.push(card.file);
+  pics.forEach(function(p){fs.push(p.file)});
+  return fs.slice(0,PIC_MAX);
+}
+function updateButtons(){
+  var t=repText.value.trim();
+  shareBtn.disabled=!t&&!files().length;
+  repCopy.disabled=!t;
+  if(!fb.hidden)renderFb();
+}
+
+// 報告カード（1200×675）。星の夜空に、ドット絵の狐・鬼火・狼
+function loadIcon(n){
+  if(!icons[n])icons[n]=new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=ICON_DIR+n+".png"});
+  return icons[n];
+}
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul?Math.imul(h,16777619):(h*16777619)|0}return (h>>>0)||1}
+var NO_HEAD=/^[、。，．・：；？！ー〜～）」』】〉》”’,.!?)\]]$/;
+function wrap(cx,text,maxW){
+  var out=[],line="",chs=Array.from?Array.from(text):text.split("");
+  for(var i=0;i<chs.length;i++){
+    var ch=chs[i];
+    if(ch==="\n"){out.push(line);line="";continue}
+    var t=line+ch;
+    if(line&&cx.measureText(t).width>maxW&&!NO_HEAD.test(ch)){out.push(line);line=ch}else line=t;
+  }
+  if(line)out.push(line);
+  return out;
+}
+function cut(cx,lines,max,maxW){
+  if(lines.length<=max)return lines;
+  var l=lines.slice(0,max),last=l[max-1];
+  while(last&&cx.measureText(last+"…").width>maxW)last=last.slice(0,-1);
+  l[max-1]=last+"…";return l;
+}
+var C_W=1200,C_H=675,GOTH='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo","IPAGothic",sans-serif',MIN='"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","IPAMincho",serif';
+function drawCard(cx,v,ims){
+  var L=76,W=C_W-L*2,i,y;
+  cx.fillStyle="#0b0e1a";cx.fillRect(0,0,C_W,C_H);
+  // 星（シナリオ名で決まる並び。毎回同じ）
+  var seed=hashStr(v.name);
+  function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+  for(i=0;i<110;i++){
+    var sx=Math.floor(rnd()*C_W/3)*3,sy=Math.floor(rnd()*C_H/3)*3,ss=rnd()<.12?6:3;
+    cx.globalAlpha=.25+rnd()*.5;cx.fillStyle=rnd()<.35?"#9db4ff":"#ffffff";cx.fillRect(sx,sy,ss,ss);
+  }
+  cx.globalAlpha=1;
+  // 枠（ホームの札と同じ二重枠）
+  cx.strokeStyle="#4a5277";cx.lineWidth=6;cx.strokeRect(27,27,C_W-54,C_H-54);
+  cx.strokeStyle="#262d4a";cx.lineWidth=2;cx.strokeRect(37,37,C_W-74,C_H-74);
+  cx.imageSmoothingEnabled=false;
+  // 上の段：絵、「通過記録」、日付、KP/PL
+  var x=L;
+  [ims[0],ims[1],ims[2]].forEach(function(im){if(im){cx.drawImage(im,x,62,48,48);x+=58}});
+  if(x>L)x+=8;
+  cx.textBaseline="middle";cx.textAlign="left";
+  cx.fillStyle="#9db4ff";cx.font="700 32px "+GOTH;cx.fillText("通過記録",x,87);
+  x+=cx.measureText("通過記録").width+22;
+  if(v.start){cx.fillStyle="#8b93b8";cx.font="400 26px "+GOTH;cx.fillText(fmtDate({start:v.start,end:v.end}),x,88)}
+  if(v.role){
+    cx.font="700 30px "+GOTH;var bw=cx.measureText(v.role).width+40,bx=C_W-L-bw;
+    cx.fillStyle="#10131f";cx.fillRect(bx,62,bw,50);
+    cx.strokeStyle="#9db4ff";cx.lineWidth=4;cx.strokeRect(bx+2,64,bw-4,46);
+    cx.fillStyle="#9db4ff";cx.textAlign="center";cx.fillText(v.role,bx+bw/2,88);cx.textAlign="left";
+  }
+  // シナリオ名（大きく。長いときは小さくして3行まで）
+  var sizes=[72,64,56,48,42],sz=42,lines=[];
+  for(i=0;i<sizes.length;i++){
+    cx.font="700 "+sizes[i]+"px "+MIN;lines=wrap(cx,"『"+v.name+"』",W);sz=sizes[i];
+    if(lines.length<=(sizes[i]>=56?2:3))break;
+  }
+  lines=cut(cx,lines,3,W);
+  // 下の段の行を先に決めて、全体を上下のまん中に置く
+  var info=[v.sys,v.form].filter(Boolean).join("　／　"),au=v.author?"作："+v.author:"",nl=[];
+  if(info){cx.font="400 32px "+GOTH;info=cut(cx,wrap(cx,info,W),1,W)[0]}
+  if(au){cx.font="400 28px "+GOTH;au=cut(cx,wrap(cx,au,W),1,W)[0]}
+  var TOP=140,BOT=C_H-108,nameH=sz+(lines.length-1)*sz*1.3,restH=80+(info?48:0)+(au?48:0);
+  if(v.note){cx.font="400 30px "+GOTH;nl=wrap(cx,v.note,W);var fit=Math.max(0,Math.min(3,Math.floor((BOT-TOP-nameH-restH-12)/44)+1));nl=fit?cut(cx,nl,fit,W):[]}
+  var H=nameH+restH+(nl.length?12+(nl.length-1)*44:0);
+  y=TOP+Math.max(0,Math.floor((BOT-TOP-H)/2))+sz;
+  cx.textBaseline="alphabetic";cx.fillStyle="#f3f1ea";cx.font="700 "+sz+"px "+MIN;
+  lines.forEach(function(l,k){cx.fillText(l,L,y+k*sz*1.3)});
+  y+=(lines.length-1)*sz*1.3+30;
+  // 点線
+  cx.fillStyle="#4a5277";for(i=L;i<C_W-L;i+=12)cx.fillRect(i,y,6,3);
+  y+=50;
+  // システム・形式、作者、ひとこと
+  if(info){cx.fillStyle="#9db4ff";cx.font="400 32px "+GOTH;cx.fillText(info,L,y);y+=48}
+  if(au){cx.fillStyle="#c9cde3";cx.font="400 28px "+GOTH;cx.fillText(au,L,y);y+=48}
+  if(nl.length){y+=12;cx.font="400 30px "+GOTH;cx.fillStyle="#e6e3d8";nl.forEach(function(l,k){cx.fillText(l,L,y+k*44)})}
+  // 右下：魔法陣と「狐狼魔導書」
+  cx.font="400 22px "+GOTH;cx.fillStyle="#6c7499";cx.textAlign="right";cx.textBaseline="middle";
+  cx.fillText("狐狼魔導書",C_W-L,C_H-74);
+  if(ims[3])cx.drawImage(ims[3],C_W-L-cx.measureText("狐狼魔導書").width-42,C_H-90,32,32);
+  cx.textAlign="left";cx.textBaseline="alphabetic";
+}
+function setCard(blob,file,name){
+  if(card){try{URL.revokeObjectURL(card.url)}catch(e){}}
+  card=null;
+  if(blob){card={file:file,url:URL.createObjectURL(blob),name:name};cardPrev.src=card.url;cardPrev.hidden=false}
+  else{cardPrev.hidden=true;cardPrev.removeAttribute("src")}
+  updateButtons();
+}
+function cardFail(why){setCard(null);cardBusy=false;cmsg("報告カードを作れませんでした（"+why+"）。写真や文だけでも出せます。",true)}
+function scheduleCard(){clearTimeout(cardTimer);cardBusy=useCard.checked;cardTimer=setTimeout(renderCard,350)}
+function renderCard(){
+  var v=cur(),seq=++cardSeq;
+  if(!useCard.checked){cardBusy=false;setCard(null);cmsg("");return}
+  if(!v.name){cardBusy=false;setCard(null);cmsg("シナリオ名を入れると、報告カードができます。");return}
+  var cv=document.createElement("canvas"),cx=null;
+  try{cv.width=C_W;cv.height=C_H;cx=cv.getContext&&cv.getContext("2d")}catch(e){cx=null}
+  if(!cx||!cv.toBlob){cardFail("このブラウザでは画像を作れないため");return}
+  Promise.all(["fox","onibi","wolf","magic_circle"].map(loadIcon)).then(function(ims){
+    if(seq!==cardSeq)return;
+    try{drawCard(cx,v,ims)}catch(e){cardFail("描くときにエラーが出たため");return}
+    return canvasWebp(cv,0.95).then(function(w){
+      return w?{b:w,ext:"webp"}:toBlob(cv,"image/png").then(function(b){return b?{b:b,ext:"png"}:null});
+    }).then(function(o){
+      if(seq!==cardSeq)return;
+      if(!o){cardFail("画像にできなかったため");return}
+      var b=o.b,name="tsuuka-"+(v.start?isoDay(v.start):"houkoku")+"."+o.ext,f;
+      try{f=new File([b],name,{type:b.type||"image/"+o.ext})}catch(e){f=b}
+      setCard(b,f,name);cardBusy=false;
+      var t=[];
+      if(o.ext!=="webp")t.push("このブラウザではWebPにできなかったので、PNGで作りました。");
+      if(ims.some(function(m){return !m}))t.push("飾りの絵の一部を読み込めなかったので、その絵なしで作りました。");
+      cmsg(t.join(""));
+    });
+  }).catch(function(){if(seq===cardSeq)cardFail("画像を作れなかったため")});
+}
+
+// 投稿する画像はWebPにする。ブラウザがWebPで書き出せないとき（書き出した形式がWebPでないとき）は null
+function canvasWebp(cv,q){
+  return toBlob(cv,"image/webp",q).then(function(b){return b&&b.type==="image/webp"&&b.size>0?b:wasmWebp(cv,q)});
+}
+// iPhoneのSafariなど、ブラウザが自分でWebPを書き出せないときは、webp/ の部品（libwebp）で書き出す。読み込めなければ null
+var WEBP_ENC="./webp/webp_enc.js",WEBP_TIMEOUT=20000,webpEnc=null;
+var WEBP_OPT={quality:90,target_size:0,target_PSNR:0,method:4,sns_strength:50,filter_strength:60,filter_sharpness:0,filter_type:1,partitions:0,segments:4,pass:1,show_compressed:0,preprocessing:0,autofilter:0,partition_limit:0,alpha_compression:1,alpha_filtering:1,alpha_quality:100,lossless:0,exact:0,image_hint:0,emulate_jpeg_size:0,thread_level:0,low_memory:0,near_lossless:100,use_delta_palette:0,use_sharp_yuv:0};
+function loadWebpEnc(){
+  if(!webpEnc){
+    webpEnc=new Promise(function(res){
+      var t=setTimeout(function(){res(null)},WEBP_TIMEOUT);
+      try{
+        if(!window.WebAssembly)throw 0;
+        import(WEBP_ENC).then(function(m){return m.default({noInitialRun:true})}).then(function(mod){clearTimeout(t);res(mod&&mod.encode?mod:null)},function(){clearTimeout(t);res(null)});
+      }catch(e){clearTimeout(t);res(null)}
+    }).then(function(mod){if(!mod)webpEnc=null;return mod}); // 失敗したら次にもう一度試す
+  }
+  return webpEnc;
+}
+function wasmWebp(cv,q){
+  return loadWebpEnc().then(function(mod){
+    if(!mod)return null;
+    try{
+      var w=cv.width,h=cv.height,id=cv.getContext("2d").getImageData(0,0,w,h),o={};
+      Object.keys(WEBP_OPT).forEach(function(k){o[k]=WEBP_OPT[k]});o.quality=Math.round((q||0.9)*100);
+      var r=mod.encode(id.data,w,h,o);
+      return r&&r.length?new Blob([r],{type:"image/webp"}):null;
+    }catch(e){return null}
+  });
+}
+function webpOf(blob){
+  if(!blob||blob.type==="image/webp"||blob.type==="image/gif")return Promise.resolve(blob&&blob.type==="image/webp"?blob:null); // 動くGIFは止まるので変えない
+  return new Promise(function(res){
+    var url;try{url=URL.createObjectURL(blob)}catch(e){res(null);return}
+    function done(b){try{URL.revokeObjectURL(url)}catch(e){}res(b)}
+    var im=new Image();
+    im.onload=function(){
+      try{
+        var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h){done(null);return}
+        var sc=Math.min(1,MAX_SIDE/Math.max(w,h)),cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));
+        var cx=cv.getContext&&cv.getContext("2d");if(!cx||!cv.toBlob){done(null);return}
+        cx.drawImage(im,0,0,cv.width,cv.height);
+        canvasWebp(cv,0.86).then(done,function(){done(null)});
+      }catch(e){done(null)}
+    };
+    im.onerror=function(){done(null)};
+    im.src=url;
+  });
+}
+var webpNg=false;
+// 写真をWebPにしてから添える。できなければ元の形式のまま。結果のことばを返す
+function addPicWebp(blob,name,from){
+  if(room()<=0)return Promise.resolve({added:addPic(blob,"",name,from),webp:false});
+  return webpOf(blob).then(function(w){
+    var b=w||blob,n=w?name.replace(/\.[a-z0-9]+$/i,"")+".webp":name,f;
+    if(!w&&blob.type!=="image/gif")webpNg=true;
+    try{f=new File([b],n,{type:b.type||"image/jpeg"})}catch(e){f=b}
+    return {added:addPic(f,URL.createObjectURL(b),n,from),webp:!!w};
+  });
+}
+function webpNote(){return webpNg?"このブラウザではWebPにできなかった写真は、元の形式（JPEG・PNG）のまま添えます。":""}
+
+// 添える写真
+function renderPics(){
+  picsEl.textContent="";
+  pics.forEach(function(p,i){
+    var d=el("div","pic"),im=el("img");if(p.url)im.src=p.url;im.alt=p.name;
+    im.onerror=function(){im.alt="読み込めなかった画像（"+p.name+"）"};
+    var b=el("button",null,"外す");b.type="button";b.setAttribute("aria-label",p.name+"を外す");
+    b.addEventListener("click",function(){removePic(i)});
+    d.appendChild(im);d.appendChild(b);picsEl.appendChild(d);
+  });
+  updateButtons();
+}
+function room(){return PIC_MAX-(useCard.checked?1:0)-pics.length}
+function addPic(file,url,name,from){
+  if(room()<=0){
+    if(url){try{URL.revokeObjectURL(url)}catch(e){}}
+    picmsg("画像は"+PIC_MAX+"枚まで（報告カードも入れて）なので、「"+name+"」は通過報告には入れていません。",true);
+    return false;
+  }
+  pics.push({file:file,url:url,name:name,from:from});renderPics();return true;
+}
+function removePic(i){var p=pics.splice(i,1)[0];if(p){try{URL.revokeObjectURL(p.url)}catch(e){}}picmsg("");renderPics()}
+function removePics(from){
+  pics=pics.filter(function(p){if(from&&p.from!==from)return true;try{URL.revokeObjectURL(p.url)}catch(e){}return false});
+  renderPics();
+}
+// 直す記録に画像があれば、それも添える
+function loadRecPics(r){
+  var seq=++recSeq;removePics("rec");
+  if(!r||!r.images||!r.images.length)return;
+  if(!window.fetch||location.protocol==="file:"){picmsg("この記録の画像は読み込めないので、添えていません（必要なら「写真を足す」から）。",true);return}
+  var ng=[];
+  Promise.all(r.images.map(function(n){
+    return fetch(IMG_DIR+encodeURIComponent(n)).then(function(res){if(!res.ok)throw 0;return res.blob()}).then(function(b){
+      if(!/^image\//.test(b.type||"image/"))throw 0;return {n:n,b:b};
+    }).catch(function(){ng.push(n);return null});
+  })).then(function(list){
+    if(seq!==recSeq)return;
+    var full=[],chain=Promise.resolve();
+    list.forEach(function(o){
+      if(!o)return;
+      chain=chain.then(function(){
+        if(seq!==recSeq)return;
+        if(room()<=0){full.push(o.n);return}
+        return webpOf(o.b).then(function(w){
+          if(seq!==recSeq)return;
+          var b=w||o.b,n=w?o.n.replace(/\.[a-z0-9]+$/i,"")+".webp":o.n,f;
+          if(!w&&o.b.type!=="image/gif")webpNg=true;
+          try{f=new File([b],n,{type:b.type||"image/jpeg"})}catch(e){f=b}
+          pics.push({file:f,url:URL.createObjectURL(b),name:n,from:"rec"});
+        });
+      });
+    });
+    chain.then(function(){
+      if(seq!==recSeq)return;
+      renderPics();
+      var t=[];
+      if(ng.length)t.push("記録の画像「"+ng.join("、")+"」を読み込めなかったので、添えていません。");
+      if(full.length)t.push("画像が"+PIC_MAX+"枚をこえるので「"+full.join("、")+"」は入れていません。");
+      if(webpNg)t.push(webpNote());
+      picmsg(t.join(""),!!(ng.length||full.length));
+    });
+  });
+}
+repPhoto.addEventListener("change",function(){
+  var file=repPhoto.files&&repPhoto.files[0];
+  if(!file)return;
+  if(file.type&&!/^image\//.test(file.type)){picmsg("画像のファイルを選んでください。",true);repPhoto.value="";return}
+  if(room()<=0){picmsg("画像はもう"+PIC_MAX+"枚（報告カードも入れて）です。どれかを外してから足してください。",true);repPhoto.value="";return}
+  picmsg("読み込んでいます…");
+  shrink(file).then(function(r){
+    return addPicWebp(r.blob,imgName(r.ext),"pick").then(function(o){
+      if(o.added)picmsg("通過報告に入れました（この写真は記録の書には入りません）。"+(o.webp?"WebPにしました。":webpNote()));
+    });
+  }).catch(function(why){
+    picmsg(why==="decode"?"この写真は読み込めませんでした。JPEGかPNGの写真を選んでください。":"このブラウザでは写真を読み込めませんでした。",true);
+  }).then(function(){repPhoto.value=""});
+});
+useCard.addEventListener("change",function(){
+  if(useCard.checked&&pics.length>=PIC_MAX){useCard.checked=false;cmsg("写真がもう"+PIC_MAX+"枚あるので、報告カードは付けられません。写真を1枚外してください。",true);return}
+  scheduleCard();updateButtons();
+});
+
+// 共有の画面に渡す。使えないときは「保存＋コピー＋Xを開く」
+function canShareFiles(fs,text){
+  try{
+    if(!navigator.share||!navigator.canShare)return false;
+    for(var i=0;i<fs.length;i++)if(typeof File==="undefined"||!(fs[i] instanceof File))return false;
+    var d={files:fs};if(text)d.text=text;
+    return navigator.canShare(d);
+  }catch(e){return false}
+}
+function renderFb(){
+  var t=repText.value.trim(),fs=[];
+  if(useCard.checked&&card)fs.push({url:card.url,name:card.name});
+  pics.forEach(function(p){fs.push({url:p.url,name:p.name})});
+  fbSave.textContent="";
+  fs.slice(0,PIC_MAX).forEach(function(f,i){
+    var a=el("a","bt sub2",(fs.length>1?(i+1)+"枚目を":"画像を")+"保存");a.href=f.url;a.setAttribute("download",f.name);fbSave.appendChild(a);
+  });
+  fbWhy.textContent=fbWhyText+"次の順で投稿できます。";
+  var st=$("fbsteps");st.textContent="";
+  (fs.length?["下の「"+(fs.length>1?"1枚目を保存":"画像を保存")+"」"+(fs.length>1?"から順に、画像を全部保存する":"を押して、画像を保存する"),"「Xの投稿画面を開く」を押す（文は入った状態で開きます）","投稿画面の画像のボタンで、保存した画像を選んで添える","確かめて「ポスト」を押す"]:["「Xの投稿画面を開く」を押す（文は入った状態で開きます）","確かめて「ポスト」を押す"]).forEach(function(t){st.appendChild(el("li",null,t))});
+  xOpen.href="https://x.com/intent/post"+(t?"?text="+encodeURIComponent(t):"");
+}
+function showFb(why){fbWhyText=why||"";fb.hidden=false;$("xsteps").hidden=true;renderFb()}
+function hideFb(){fb.hidden=true;$("xsteps").hidden=false}
+shareBtn.addEventListener("click",function(){
+  var t=repText.value.trim(),fs=files();
+  if(!t&&!fs.length)return;
+  if(useCard.checked&&!card&&cardBusy){rmsg("報告カードを作っています。少し待ってから、もう一度押してください。");return}
+  if(t&&xLen(t)>X_MAX)rmsg("文がXの文字数をこえています。Xで出すときは短くしてください。",true);else rmsg("");
+  var data=null;
+  if(fs.length){if(canShareFiles(fs,t)){data={files:fs};if(t)data.text=t}else if(canShareFiles(fs,"")){data={files:fs}}}
+  else if(navigator.share){data={text:t}}
+  if(!data){showFb(fs.length?"この端末では、画像をまとめてXに渡せません。":"この端末では、共有の画面が使えません。");return}
+  var textLost=!!(t&&!data.text);
+  try{
+    navigator.share(data).then(function(){
+      rmsg(textLost?"画像を渡しました。文は一緒に渡せなかったので、Xの投稿画面で「文をコピー」した文を貼ってから「ポスト」を押してください。":"Xを選んだら、投稿画面で「ポスト」を押せば投稿できます。文が入っていなかったときは「文をコピー」を押して貼ってください。");
+    },function(e){
+      if(e&&e.name==="AbortError"){rmsg("投稿をやめました。");return}
+      showFb("Xに渡せませんでした（"+(e&&e.name==="NotAllowedError"?"ブラウザに止められたため":"共有の画面でエラーが出たため")+"）。");
+    });
+  }catch(e){showFb("共有できませんでした。")}
+});
+repCopy.addEventListener("click",function(){
+  var t=repText.value.trim();if(!t)return;
+  function ok(){rmsg("報告の文をコピーしました。")}
+  function ng(){rmsg("コピーできませんでした。文を長押しして「すべてを選択」→「コピー」で写してください。",true);try{repText.focus();repText.select()}catch(e){}}
+  function fallback(){var good=false;try{repText.focus();repText.select();good=document.execCommand("copy")}catch(e){good=false}good?ok():ng()}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext!==false){navigator.clipboard.writeText(t).then(ok,fallback);return}}catch(e){}
+  fallback();
+});
+$("nofb").addEventListener("click",function(){showFb("共有の画面を使わずに投稿します。");try{fb.scrollIntoView({block:"nearest"})}catch(e){}});
+var repFocused=false;
+repText.addEventListener("focus",function(){repFocused=true});
+repText.addEventListener("input",function(){
+  repEdited=repText.value!==lastAuto;remake.hidden=!repEdited;showCount();updateButtons();
+});
+remake.addEventListener("click",function(){repEdited=false;remake.hidden=true;refreshReport();try{repText.focus()}catch(e){}});
+try{repTag.value=localStorage.getItem(TAGKEY)||""}catch(e){}
+// 文の形と敬称はこの端末に覚える
+var REPKEY="tsuuka-kaku-rep";
+try{var rs0=JSON.parse(localStorage.getItem(REPKEY)||"{}");if(rs0&&/^(plain|frame|head)$/.test(rs0.tpl))repTpl.value=rs0.tpl;if(rs0&&/^(|様|さん)$/.test(rs0.kei))repKei.value=rs0.kei}catch(e){}
+function saveRep(){try{localStorage.setItem(REPKEY,JSON.stringify({tpl:repTpl.value,kei:repKei.value}))}catch(e){}}
+[repTpl,repKei].forEach(function(x){x.addEventListener("change",function(){
+  saveRep();
+  if(repEdited){rmsg("報告の文を書き直しているので、形は変えていません。「上の欄から作り直す」を押すと、この形で作り直します。");return}
+  refreshReport();
+})});
+// 飾りを、文の中のいま選んでいる場所に入れる（選んでいなければ最後に）
+Array.prototype.forEach.call(document.querySelectorAll("[data-deco]"),function(b){
+  b.addEventListener("click",function(){
+    var d=b.getAttribute("data-deco"),t=repText.value,a=t.length,z=t.length;
+    try{if(typeof repText.selectionStart==="number"&&repFocused){a=repText.selectionStart;z=repText.selectionEnd}}catch(e){}
+    repText.value=t.slice(0,a)+d+t.slice(z);
+    repEdited=repText.value!==lastAuto;remake.hidden=!repEdited;showCount();updateButtons();
+    try{repText.focus();repText.setSelectionRange(a+d.length,a+d.length)}catch(e){}
+  });
+});
+repTag.addEventListener("input",function(){
+  try{var v=repTag.value.trim();if(v)localStorage.setItem(TAGKEY,v);else localStorage.removeItem(TAGKEY)}catch(e){}
+  refreshReport();
+});
+
 Object.keys(F).forEach(function(k){F[k].addEventListener("input",build);F[k].addEventListener("change",build)});
 var rs=document.getElementsByName("role");for(var i=0;i<rs.length;i++)rs[i].addEventListener("change",build);
 form.addEventListener("submit",function(e){e.preventDefault()});
 pick.addEventListener("change",function(){if(pick.value==="")choose(-1);else choose(+pick.value)});
 copyBtn.addEventListener("click",copy);
 $("reset").addEventListener("click",function(){
-  editing=null;pick.value="";setFields(null);clearDraft();build();try{F.name.focus()}catch(e){}
+  editing=null;pick.value="";setFields(null);clearDraft();
+  recSeq++;removePics(null);repEdited=false;remake.hidden=true;hideFb();rmsg("");picmsg("");
+  build();try{F.name.focus()}catch(e){}
 });
-fillList("dl-sys",SYS_DEFAULT);fillList("dl-frm",FRM_DEFAULT);
+fillSys([]);fillList("dl-frm",FRM_DEFAULT);
 var pendingEdit=null,draft=loadDraft();
 if(draft){applyDraft(draft);if(draft.edit&&draft.edit.line)pendingEdit=draft.edit}
 build();
