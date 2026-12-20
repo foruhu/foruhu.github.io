@@ -133,9 +133,8 @@ textarea{resize:vertical}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 </style>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;text=%E2%80%B9%20%E3%83%9B%E3%83%BC%E3%83%A0&amp;display=swap">
 </head><body>
-<header class="top"><div class="wrap" id="top"><a class="hb" data-home-tag href="../" aria-label="狐狼魔導書のホームへ"><img src="../img/fox.png" alt="" width="20" height="20"><span>‹ ホーム</span></a><h1>手駒標本館</h1></div><div class="savewarn" id="savewarn" role="status" hidden></div></header>
+<header class="top"><div class="wrap" id="top"><h1>手駒標本館</h1></div><div class="savewarn" id="savewarn" role="status" hidden></div></header>
 <main><div class="wrap" id="view"></div></main>
 <div class="toast" id="toast" hidden></div>
 
@@ -240,7 +239,7 @@ function sample(){return {id:"s_"+uid(),name:"例：灰の礼拝堂",author:"NC"
 
 // ===== 状態 =====
 let D={scenarios:[]};
-const HOME_TAG='<a class="hb" data-home-tag href="../" aria-label="狐狼魔導書のホームへ"><img src="../img/fox.png" alt="" width="20" height="20"><span>‹ ホーム</span></a>';
+const HOME_TAG='';/* ホームへ戻る札は、トップを閉じている間は出さない */
 let ui={view:"list",tab:"scn",sid:null,pid:null,from:null,openM:-1,armed:null,bulk:"",fallback:null,importText:"",importMsg:"",q:"",fk:"all",zt:"all",fb:"all",sort:"book",onlyLib:false};
 let SET={hide:false,desc:false,rule:false};
 const $=s=>document.querySelector(s);
@@ -497,7 +496,7 @@ function renderTop(){
 
 function vList(){
   const tabs=`<div class="tabs" role="group" aria-label="表示"><button data-act="tab" data-v="scn" aria-pressed="${ui.tab!=="zukan"}">シナリオ</button><button data-act="tab" data-v="zukan" aria-pressed="${ui.tab==="zukan"}">手駒図鑑</button></div>`;
-  return alertBox()+tabs+(ui.tab==="zukan"?vZukan():vScnList())+rulesPanel()+settingsPanel()+backupPanel()+`<a class="home" href="../">‹ 狐狼魔導書のホームへ</a>`;
+  return alertBox()+tabs+(ui.tab==="zukan"?vZukan():vScnList())+rulesPanel()+settingsPanel()+backupPanel();
 }
 function alertBox(){
   let h="";

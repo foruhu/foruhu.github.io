@@ -3,147 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>狐狼魔導書 | フォルフ・グリモワール</title>
-<meta name="description" content="狐狼魔導書（フォルフ・グリモワール）は、狐狼のTRPGツールとシナリオの置き場です。ネクロニカ、クトゥルフ神話TRPG向けの自作ツールと、BOOTHで頒布しているシナリオを紹介しています。">
-<link rel="canonical" href="https://foruhu.github.io/grimoire/">
+<title>狐狼魔導書</title>
+<!-- いまはトップページを見せないための仮のページ。検索に出さない。元に戻すときは、このファイルを前のトップページに戻す -->
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0c14">
 <link rel="icon" href="emblem.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
-/* 色：地・枠・文字・リンク。ここを書き換えると全体の色が変わる */
-:root{--bg:#0a0c14;--panel:#10131f;--frame:#3d4466;--frame2:#4a5277;--ink:#d8d6ce;--bright:#f3f1ea;--sub:#9a98a6;--link:#9db4ff;--tag:#e0866a;--date:#8fa6e0;
---dot:"DotGothic16","BIZ UDPGothic",monospace;
---body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",sans-serif}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;background-color:var(--bg);background-image:radial-gradient(rgba(150,160,210,.22) 1px,transparent 1.6px);background-size:26px 26px;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.8}
-a{color:var(--link)}
-a:hover,a:focus-visible{color:var(--bright)}
-a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:6px 10px;z-index:9}
-.px{display:block;flex:none;image-rendering:pixelated;image-rendering:crisp-edges}
-.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 28px;display:flex;flex-direction:column;gap:18px}
-/* 看板 */
-.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;border:2px solid var(--frame2);box-shadow:inset 0 0 0 3px #0e1120,inset 0 0 0 4px #2c3356;background:#0e1120;padding:16px 20px}
-.banner h1{margin:0;font-family:var(--dot);font-weight:400;font-size:30px;line-height:1.25;color:var(--bright)}
-.banner p{margin:2px 0 0;font-size:13px;color:var(--sub)}
-.beasts{display:flex;align-items:flex-end;gap:8px}
-.beasts .fire{margin-bottom:36px}
-/* 本体：左に目次、右に中身 */
-.cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px}
-aside{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:14px}
-main{flex:999 1 500px;min-width:0;display:flex;flex-direction:column;gap:18px}
-.menu{border:1px solid var(--frame);background:var(--panel);padding:8px 10px}
-.menu ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 8px}
-.menu li{flex:1 1 100px}
-.menu a{display:flex;align-items:center;gap:10px;padding:6px 4px;text-decoration:none}
-.menu b{display:block;font-family:var(--dot);font-weight:400;font-size:16px;text-decoration:underline}
-.menu small{display:block;font-size:12px;color:var(--sub)}
-.owner{margin:0;padding:10px 12px;border:1px dashed #4a4a55;font-size:13px;line-height:1.75;color:#b5b3ab}
-h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--dot);font-weight:400;font-size:17px;line-height:1.5;color:var(--bright)}
-.log ul{margin:0;padding:4px 0;list-style:none;border-top:1px solid var(--frame);border-bottom:1px solid var(--frame);font-size:14px}
-.log time{color:var(--date);margin-right:1em}
-.boxes{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}
-.box{flex:1 1 180px;min-width:0;border:2px solid var(--frame);background:var(--panel);padding:12px 14px}
-.box.wide{flex:2 1 300px}
-.box h2{padding-bottom:6px;border-bottom:1px dashed var(--frame)}
-.box ul{margin:0;padding:0;list-style:none}
-.box li{margin-bottom:12px}
-.box li:last-child{margin-bottom:0}
-.box li a,.box li .sealed{font-weight:700}
-.read{font-size:12px;color:var(--sub)}
-.tag{font-size:12px;color:var(--tag);white-space:nowrap}
-.hd span{display:inline-block}
-.desc{display:block;margin-left:1em;font-size:14px;line-height:1.7;color:#cfcdc5}
-.sealed{color:var(--bright)}
-.seal-mark{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--tag);font-family:var(--dot);font-size:12px;color:var(--tag)}
-footer{padding-top:8px;border-top:1px solid var(--frame);font-size:13px;color:#8f8d86}
-/* コマ送りの動き */
-@keyframes flick{0%{transform:none}25%{transform:scaleX(-1)}50%{transform:translateY(-2px)}75%{transform:scaleX(-1) translateY(-2px)}}
-@keyframes bob{0%{transform:none}50%{transform:translateY(-3px)}}
-@keyframes turn{to{transform:rotate(360deg)}}
-.fire{animation:flick .9s steps(1,end) infinite}
-.fire.small{animation-duration:.7s}
-.fox{animation:bob 1.6s steps(1,end) infinite}
-.wolf{animation:bob 2.1s steps(1,end) infinite}
-.spin{animation:turn 6s steps(4) infinite}
-@media (prefers-reduced-motion:reduce){.fire,.fox,.wolf,.spin{animation:none}}
-@media (min-width:720px){
- .wrap{padding:44px 36px 40px}
- .banner h1{font-size:40px}
-}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background-color:#0a0c14;background-image:radial-gradient(rgba(150,160,210,.22) 1px,transparent 1.6px);background-size:26px 26px;color:#d8d6ce;font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",sans-serif;line-height:1.8;text-align:center}
+.panel{max-width:420px;width:100%;border:2px solid #4a5277;box-shadow:inset 0 0 0 3px #0e1120,inset 0 0 0 4px #2c3356;background:#10131f;padding:28px 20px}
+.beasts{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-bottom:14px}
+.px{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+p{margin:0;font-size:15px}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">目次へ</a>
-<div class="wrap">
-
-<header class="banner">
-<div>
-<h1>狐狼魔導書</h1>
-<p>フォルフ・グリモワール　―　TRPGのツールとシナリオの置き場</p>
-</div>
-<div class="beasts" aria-hidden="true">
-<img class="px fox" src="img/fox.png" alt="" width="64" height="64">
-<img class="px fire" src="img/onibi.png" alt="" width="32" height="32">
-<img class="px wolf" src="img/wolf.png" alt="" width="64" height="64">
-</div>
-</header>
-
-<div class="cols">
-<aside>
-<nav class="menu" aria-label="目次">
-<ul>
-<li><a href="#c1"><img class="px" src="img/die.png" alt="" width="32" height="32"><span><b>禁術目録</b><small>ツール</small></span></a></li>
-<li><a href="#c2"><img class="px" src="img/magic_circle.png" alt="" width="32" height="32"><span><b>断章</b><small>シナリオ</small></span></a></li>
-<li><a href="#c3"><img class="px" src="img/rulebook.png" alt="" width="32" height="32"><span><b>通過記録</b><small>ログ</small></span></a></li>
-</ul>
-</nav>
-<p class="owner">管理人：狐狼（フォルフ）<br>此の書を開きし者よ。ここに記すは、狐の火と狼の牙を継ぐ半妖が編みし術と物語なり。</p>
-</aside>
-
-<main id="main">
-<section class="log" aria-labelledby="up">
-<h2 id="up"><img class="px fire small" src="img/onibi.png" alt="" width="16" height="16">更新履歴</h2>
-<ul>
-<li><time datetime="2026-12-20">2026.12.20</time>トップページの見た目を変えました</li>
-<li><time datetime="2026-12-20">2026.12.20</time>通過記録（渡り歩きし物語）を置きました</li>
-<li><time datetime="2026-12-19">2026.12.19</time>成長チェック抽出を置きました</li>
-<li><time datetime="2026-12-19">2026.12.19</time>手駒標本館を置きました</li>
-<li><time datetime="2026-12-19">2026.12.19</time>サイトを開きました</li>
-</ul>
-</section>
-
-<div class="boxes">
-<section class="box wide" id="c1" aria-labelledby="h1c">
-<h2 id="h1c"><img class="px" src="img/die.png" alt="" width="32" height="32"><span class="hd"><span>第壱章</span>　<span>禁術目録《ツール》</span></span></h2>
-<ul>
-<li><a href="https://foruhu.github.io/doll-sekkeizukan/">ドール設計図館</a> <span class="read">（ドール・ブループリント）</span> <span class="tag">[ネクロニカ]</span><span class="desc">ネクロニカのキャラシ作成を手伝うサイト</span></li>
-<li><a href="tegoma/">手駒標本館</a> <span class="read">（スペシメン）</span> <span class="tag">[ネクロニカ]</span><span class="desc">NC用。手駒と悪意点をまとめて管理</span></li>
-<li><a href="seichou/">成長チェック抽出</a> <span class="read">（グロウス・リーダー）</span> <span class="tag">[クトゥルフ]</span><span class="desc">ココフォリアのログから成長チェックを拾う。範囲を選べるのでキャンペーンでも使える</span></li>
-</ul>
-</section>
-
-<section class="box" id="c2" aria-labelledby="h2c">
-<h2 id="h2c"><img class="px spin" src="img/magic_circle.png" alt="" width="32" height="32"><span class="hd"><span>第弐章</span>　<span>断章《シナリオ》</span></span></h2>
-<ul>
-<li><span class="sealed">放課後オカルト部、出動！</span><span class="seal-mark">封印中</span> <span class="tag">[BOOTH]</span><span class="desc">パルプクトゥルフ初心者向け・現代日本の学園もの</span></li>
-</ul>
-</section>
-
-<section class="box" id="c3" aria-labelledby="h3c">
-<h2 id="h3c"><img class="px" src="img/rulebook.png" alt="" width="32" height="32"><span class="hd"><span>第参章</span>　<span>通過記録《ログ》</span></span></h2>
-<ul>
-<li><a href="tsuuka/">渡り歩きし物語</a> <span class="tag">[TRPG・マダミス]</span><span class="desc">遊んだTRPGとマダミスの記録。システムやKP/PLで絞り込める</span></li>
-</ul>
-</section>
-</div>
+<main class="panel">
+<div class="beasts" aria-hidden="true"><img class="px" src="img/fox.png" alt="" width="48" height="48"><img class="px" src="img/onibi.png" alt="" width="32" height="32"><img class="px" src="img/wolf.png" alt="" width="48" height="48"></div>
+<p>この頁は、いま閉じています。</p>
 </main>
-</div>
-
-<footer><small>© 狐狼</small></footer>
-</div>
 </body>
 </html>
