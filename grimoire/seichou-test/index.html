@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>成長チェック抽出（テスト版）｜狐狼魔導書</title>
+<!-- テスト版だけ検索に出さない。公開版に移すときは、この行と title の「（テスト版）」を消す -->
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="クトゥルフ神話TRPG（6版・7版・パルプ）のココフォリアのログから、成長チェックできる技能をキャラクターごとに一覧にします。範囲を選べるのでキャンペーンでも使えます。">
+<meta name="theme-color" content="#0a0c14">
+<link rel="icon" href="../emblem.svg" type="image/svg+xml">
+<!-- 狐狼魔導書（foruhu.github.io）用。1ファイルで動く。ログはどこにも送らない。設定だけこのブラウザ（localStorage）に保存する。
+     見出しの書体だけ Google Fonts から読み込む（読み込めなくてもふつうの書体で表示される） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a0c14; --panel:#10131f; --sunk:#0b0e18; --ink:#e4e2da; --sub:#aeb0c4; --line:#2c3356; --frame:#4a5277;
+  --accent:#9db4ff; --accent-ink:#0a0c14; --btn:#26305a; --ok:#9fd8a8; --err:#ffb0a8; --warn:#f0c27a;
+  --f-head:"DotGothic16","BIZ UDPGothic","Hiragino Sans","Noto Sans JP",monospace;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"BIZ UDGothic",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(rgba(150,160,210,.18) 1px,transparent 1.6px);background-size:26px 26px;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+main{max-width:760px;margin:0 auto;padding:18px 14px 64px}
+a{color:var(--accent)}
+.testband{background:#3a2f12;color:var(--warn);border:1px solid #6b5624;font-size:13px;text-align:center;padding:6px 10px;margin:0 0 12px}
+.hero{text-align:center;margin:6px 0 16px}
+.beasts{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-bottom:8px}
+.px{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+h1,h2,h3{font-family:var(--f-head);font-weight:400;letter-spacing:.04em}
+h1{font-size:24px;margin:0;color:#f3f1ea}
+.lead{color:var(--sub);font-size:13px;margin:6px auto 0;max-width:34em}
+.panel{background:var(--panel);border:2px solid var(--frame);box-shadow:inset 0 0 0 3px #0e1120,inset 0 0 0 4px var(--line);padding:18px 16px;margin:0 0 16px}
+.panel h2{font-size:17px;margin:0 0 12px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.panel h2 .no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--frame);color:#f3f1ea;font-size:14px;flex:none}
+.sub{color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+label.f{display:block;font-size:14px;color:var(--ink);margin:14px 0 6px}
+textarea,input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--frame);border-radius:0;background:var(--sunk);color:var(--ink);min-height:46px}
+textarea{min-height:120px;resize:vertical;font-family:var(--f-mono);font-size:14px;line-height:1.55}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px;text-overflow:ellipsis}
+textarea:focus,input:focus,select:focus,button:focus-visible,summary:focus-visible,.file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:#7d8098}
+button{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--frame);background:var(--btn);color:var(--ink);border-radius:0;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--accent)}
+button.main{width:100%;min-height:52px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-family:var(--f-head);font-size:18px;letter-spacing:.08em}
+button.small{min-height:40px;font-size:14px;padding:6px 12px}
+button.quiet{background:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.file{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:1px dashed var(--frame);padding:12px;text-align:center;color:var(--ink);cursor:pointer;background:var(--sunk)}
+.file:hover{border-color:var(--accent)}
+.file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:13px;margin:12px 0 6px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.msg{font-size:14px;color:var(--sub);margin:8px 0 0}
+.msg.err,.err{color:var(--err)}
+.msg.ok,.ok{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--frame);padding:6px 14px;font-size:14px;cursor:pointer;user-select:none;background:var(--sunk);color:var(--ink)}
+.chip input{margin:0;width:18px;height:18px;accent-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.range{display:grid;grid-template-columns:4.5em 1fr;gap:8px 10px;align-items:center}
+.range span{font-size:14px}
+.chars{display:flex;flex-direction:column;gap:6px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--line);background:var(--sunk);padding:6px 10px}
+.crow label.cn{display:flex;align-items:center;gap:10px;flex:1 1 12em;min-height:40px;cursor:pointer;word-break:break-all}
+.crow input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.crow .mg{display:flex;align-items:center;gap:6px;flex:1 1 13em;font-size:13px;color:var(--sub)}
+.crow .mg select{min-height:40px;font-size:14px;padding:6px 30px 6px 8px}
+.crow.off .cn{color:var(--sub);text-decoration:line-through}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--frame);color:var(--sub);padding:0 6px;line-height:1.7;margin-left:4px;white-space:nowrap;text-decoration:none}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent);font-size:14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▶";font-size:10px;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+.status{margin:12px 0 0;font-size:14px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.sum .chip{min-height:40px}
+.sum .chip b{font-family:var(--f-head);font-weight:400}
+.allbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.pc{border-top:1px dashed var(--frame);padding:16px 0 6px}
+.pc:first-of-type{border-top:none}
+.pc h3{font-size:18px;margin:0 0 10px;color:#f3f1ea;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pc h3 .nm{word-break:break-all}
+.pc h3 .cnt{font-family:var(--f-body);font-size:13px;color:var(--sub)}
+.sk{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sk:last-child{border-bottom:none}
+.sk input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.sk .sn{font-weight:700;font-size:16px;word-break:break-all}
+.sk .ct{grid-column:2;font-size:12px;color:var(--sub);margin-top:-2px}
+.sk .num{grid-row:1 / span 2;grid-column:3;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}
+.sk input[type=number]{width:70px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--frame);background:var(--sunk);color:var(--ink);min-height:42px;text-align:right}
+.sk.off .sn{text-decoration:line-through;color:var(--sub)}
+.pcbtn{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.pcbtn button{flex:1 1 9em}
+pre.box{white-space:pre-wrap;word-break:break-all;background:var(--sunk);border:1px solid var(--line);padding:10px;font-family:var(--f-mono);font-size:13px;line-height:1.6;margin:6px 0 0;color:var(--ink)}
+ul.log{font-size:12px;color:var(--sub);margin:4px 0 0;padding-left:18px}
+ul.log li{margin:2px 0;word-break:break-all}
+.alert{background:#2a1416;border:1px solid #7a3a3a;color:var(--err);padding:10px 12px;font-size:14px;margin:0 0 14px}
+.foot{text-align:center;margin-top:28px;color:var(--sub);font-size:12px}
+@media (max-width:520px){
+  main{padding:14px 10px 56px}
+  .panel{padding:16px 12px}
+  .range{grid-template-columns:1fr;gap:4px}
+  .range span{margin-top:6px}
+  h1{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="testband" id="testband" hidden>テスト版です。設定は公開版とは別に保存します。</div>
+
+<header class="hero">
+  <div class="beasts" aria-hidden="true">
+    <img class="px" src="../img/fox.png" alt="" width="40" height="40" onerror="this.remove()">
+    <img class="px" src="../img/onibi.png" alt="" width="28" height="28" onerror="this.remove()">
+    <img class="px" src="../img/wolf.png" alt="" width="40" height="40" onerror="this.remove()">
+  </div>
+  <h1>成長チェック抽出</h1>
+  <p class="lead">クトゥルフ神話TRPG（6版・7版・パルプ）のココフォリアのログから、成長チェックできる技能をキャラクターごとに一覧にします。ログはこの画面の中だけで処理し、どこにも送りません。</p>
+</header>
+
+<noscript><div class="alert">このページはJavaScriptで動きます。ブラウザの設定でJavaScriptを有効にしてから開き直してください。</div></noscript>
+<div class="alert" id="fatal" role="alert" hidden></div>
+
+<section class="panel" aria-labelledby="h-load">
+  <h2 id="h-load"><span class="no">1</span>ログを読み込む</h2>
+  <label class="file">ログファイル（.html / .txt）を選ぶ
+    <input type="file" id="file" accept=".html,.htm,.txt,text/html,text/plain">
+  </label>
+  <div class="or">または貼り付け</div>
+  <textarea id="paste" aria-label="ログを貼り付け" placeholder="[main] 名前 : CC<=65 【目星】 (1D100<=65) ボーナス・ペナルティダイス[0] ＞ 42 ＞ レギュラー成功"></textarea>
+  <div class="row" style="margin-top:10px"><button id="sample" type="button" class="small quiet">サンプルで試す</button><span class="msg" id="loaded" role="status"></span></div>
+</section>
+
+<section class="panel" aria-labelledby="h-range">
+  <h2 id="h-range"><span class="no">2</span>範囲と対象を選ぶ</h2>
+  <div class="range">
+    <span>ここから</span><select id="fromSel" aria-label="ここから"><option value="">ログの先頭</option></select>
+    <span>ここまで</span><select id="toSel" aria-label="ここまで"><option value="">ログの最後</option></select>
+  </div>
+  <p class="note" id="rangeNote">ログを読み込むと、KP・NPCの発言（シーン名など）から選べるようになります。</p>
+  <details class="more" id="textRange">
+    <summary>文字で探して区切る</summary>
+    <p class="note" style="margin-top:0">入力すると、上の選び方より優先します。入力した文字を含む発言を区切りにします。</p>
+    <label class="f" for="from">ここから</label>
+    <input type="text" id="from" placeholder="例：休息の朝">
+    <label class="f" for="to">ここまで</label>
+    <input type="text" id="to" placeholder="例：家庭菜園">
+  </details>
+
+  <label class="f">数えるキャラクター</label>
+  <div class="chars" id="chars"><span class="note" style="margin:0">ログを読み込むと表示されます</span></div>
+  <p class="note">名前に「KP」「GM」「NPC」が入っている人は最初から外しています。外した人とまとめ先は、次に開いたときも覚えています。</p>
+
+  <details class="more" id="advanced">
+    <summary>詳しい設定（タブ・ルール・数えない技能）</summary>
+    <label class="f">タブ</label>
+    <div class="chips" id="tabs"><span class="note" style="margin:0">ログを読み込むと表示されます</span></div>
+    <label class="f">ルール</label>
+    <div class="chips" id="mode">
+      <label class="chip"><input type="radio" name="mode" value="auto" checked>自動で判定</label>
+      <label class="chip"><input type="radio" name="mode" value="7">7版・パルプ</label>
+      <label class="chip"><input type="radio" name="mode" value="6">6版</label>
+    </div>
+    <p class="note" id="modeNote">ログを読み込むと、ロールの書き方から判定します。</p>
+    <label class="chip" style="margin-top:12px"><input type="checkbox" id="nobp" checked>ボーナス・ペナルティダイスが入ったロールは数えない</label>
+    <p class="note">「ボーナス・ペナルティダイス[1]」「CC(-1)」のように0以外が入った成功は、成長チェックにしません（7版・パルプ）。</p>
+    <label class="f" for="ex">数えない技能（読点区切り・部分一致）</label>
+    <input type="text" id="ex">
+    <p class="note" id="exNote">〈正気度〉ロール・幸運・〈クトゥルフ神話〉・〈信用〉・能力値ロールは成長しないので、最初から除外しています。</p>
+    <div class="row" style="margin-top:14px"><button type="button" id="reset" class="small quiet">設定を最初に戻す</button><span class="msg" id="saveNote" role="status"></span></div>
+  </details>
+
+  <div style="margin-top:18px"><button class="main" id="run" type="button">抽出する</button></div>
+  <p class="status msg" id="status" role="status"></p>
+</section>
+
+<section class="panel" id="out" hidden aria-labelledby="h-out">
+  <h2 id="h-out"><span class="no">3</span>成長チェックできる技能</h2>
+  <div id="result"></div>
+  <p class="note">技能値はログに出た目標値の最大です。補正込みの値のこともあるので、違っていたら直してください（チャットパレットに入ります）。チェックを外した技能は一覧とパレットから消えます。</p>
+</section>
+
+<p class="note" style="text-align:center">7版・パルプで幸運を使って失敗を成功にしたロールは成長しません。ログ上は「失敗」のままなので、最初から数えていません。</p>
+<div class="foot">© 狐狼</div>
+</main>
+
+<script>
+// 思わぬエラーで止まったときは、白い画面のままにせず上に知らせる
+(function(){
+  var shown = false;
+  function show(){
+    if(shown) return; shown = true;
+    var el = document.getElementById('fatal'); if(!el) return;
+    el.textContent = 'うまく動かないところがありました。ページを読み込み直してください。直らないときは、別のブラウザ（Chrome・Safariの新しいもの）で開いてください。';
+    el.hidden = false;
+  }
+  window.addEventListener('error', function(e){ if(e && e.target && e.target !== window) return; show() });
+  window.addEventListener('unhandledrejection', show);
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  // アドレスに「-test」が入っていればテスト版。設定の保存場所を分ける
+  var TEST = /-test\//.test(location.pathname);
+  if(TEST) $('testband').hidden = false;
+  var STORE_KEY = TEST ? 'foruhu-seichou-test-v1' : 'foruhu-seichou-v1';
+
+  var BASE_EX = 'SAN,正気度,幸運,神話,STR,CON,POW,DEX,APP,SIZ,INT,EDU,アイデア,知識,筋力,体力,精神力,敏捷,外見,体格,知性,教育';
+  var EX = {'7': BASE_EX.replace('神話,','神話,信用,'), '6': BASE_EX + ',RES,抵抗'};
+  var EXNOTE = {
+    '7':'〈正気度〉ロール・幸運・〈クトゥルフ神話〉・〈信用〉・能力値ロールは成長しないので、最初から除外しています。',
+    '6':'〈正気度〉ロール・幸運・アイデア・知識・〈クトゥルフ神話〉・能力値（×5など）・抵抗ロールは成長しないので、最初から除外しています（6版では〈信用〉も成長します）。'
+  };
+  var MAX_BYTES = 30 * 1024 * 1024;   // これより大きいファイルは読み込まない（スマホが固まるのを防ぐ）
+  var LABEL6 = {'レギュラー':'成功','ハード':'スペシャル','イクストリーム':'スペシャル','クリティカル':'決定的成功'};
+  var RANK = {'レギュラー':1,'ハード':2,'イクストリーム':3,'クリティカル':4};
+  var KPNAME = /KP|GM|NPC|ＫＰ|ＧＭ|ＮＰＣ|キーパー|ゲームマスター/i;
+  function isKP(n){ return KPNAME.test(n) }
+
+  // ---- 設定の保存（このブラウザの中だけ） ----
+  var prefs = {mode:'auto', nobp:true, ex:null, chars:{}, merges:{}};
+  var canSave = true;
+  function loadPrefs(){
+    try{
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      var p = JSON.parse(raw);
+      if(!p || typeof p !== 'object') return;
+      if(p.mode === 'auto' || p.mode === '7' || p.mode === '6') prefs.mode = p.mode;
+      if(typeof p.nobp === 'boolean') prefs.nobp = p.nobp;
+      if(typeof p.ex === 'string') prefs.ex = p.ex;
+      if(p.chars && typeof p.chars === 'object') Object.keys(p.chars).forEach(function(k){ if(typeof p.chars[k] === 'boolean') prefs.chars[k] = p.chars[k] });
+      if(p.merges && typeof p.merges === 'object') Object.keys(p.merges).forEach(function(k){ if(typeof p.merges[k] === 'string') prefs.merges[k] = p.merges[k] });
+    }catch(e){
+      // 壊れた設定は使わない（消そうとして失敗しても動作は続ける）
+      try{ window.localStorage.removeItem(STORE_KEY) }catch(e2){}
+    }
+  }
+  function trimMap(m, max){ var ks = Object.keys(m); if(ks.length > max) ks.slice(0, ks.length - max).forEach(function(k){ delete m[k] }) }
+  function savePrefs(){
+    if(!canSave) return;
+    trimMap(prefs.chars, 300); trimMap(prefs.merges, 300);
+    try{
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(prefs));
+    }catch(e){
+      canSave = false;
+      $('saveNote').textContent = 'このブラウザでは設定を保存できませんでした。閉じると元に戻りますが、そのまま使えます。';
+      $('saveNote').className = 'msg err';
+    }
+  }
+  (function(){ try{ var t='__t'; window.localStorage.setItem(t,'1'); window.localStorage.removeItem(t) }catch(e){ canSave = false } })();
+  loadPrefs();
+  if(!canSave){ $('saveNote').textContent = 'このブラウザでは設定を保存できません（閉じると元に戻ります）。'; $('saveNote').className = 'msg err' }
+
+  // ---- ルール ----
+  var mode = '7';
+  function modeSel(){ var c = document.querySelector('input[name=mode]:checked'); return c ? c.value : 'auto' }
+  function detect(text){
+    if(/ボーナス・ペナルティダイス|レギュラー成功|ハード成功|イクストリーム成功/.test(text)) return '7';
+    if(/CCB|CBRB|決定的成功|致命的失敗|スペシャル|RESB?\(/i.test(text)) return '6';
+    return null;
+  }
+  function setMode(m, why){
+    if(prefs.ex === null) $('ex').value = EX[m];
+    mode = m;
+    $('exNote').textContent = EXNOTE[m];
+    $('modeNote').textContent = (m === '6' ? '6版' : '7版・パルプ') + 'として数えます' + (why ? '（' + why + '）' : '') + '。';
+  }
+  function applyMode(){
+    var v = modeSel();
+    if(v === 'auto'){
+      if(!messages.length){ setMode('7'); $('modeNote').textContent = 'ログを読み込むと、ロールの書き方から判定します。'; return }
+      var d = detect(messages.map(function(m){return m.text}).join('\n'));
+      setMode(d || '7', d ? 'ログから判定' : '判定できなかったので7版');
+    }else setMode(v, '手動で選択');
+  }
+  function label(r){ return mode === '6' ? (LABEL6[r] || r) : r }
+
+  var messages = [];     // {tab,name,text,raw}
+  var tabOn = {}, charOn = {};
+  var rollNames = [];    // 技能ロールをした人
+  var overrides = {};    // 結果画面で直した技能値・外した技能（読み込み直すまで）
+  var hasRun = false;
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function setLoaded(text, isErr){ $('loaded').textContent = text; $('loaded').className = isErr ? 'msg err' : 'msg' }
+  function setStatus(html, cls){ $('status').innerHTML = html; $('status').className = 'status msg' + (cls ? ' ' + cls : '') }
+
+  // ---- ログの解析 ----
+  function nodeText(el){
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('br'), function(b){ b.parentNode.replaceChild(document.createTextNode('\n'), b) });
+    return c.textContent.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').trim();
+  }
+  function childSpans(p){
+    var a = [];
+    for(var i=0;i<p.children.length;i++){ if(p.children[i].tagName === 'SPAN') a.push(p.children[i]) }
+    return a;
+  }
+  function parseHTML(src){
+    var doc = new DOMParser().parseFromString(src,'text/html');
+    var out = [];
+    Array.prototype.forEach.call(doc.querySelectorAll('p'), function(p){
+      var sp = childSpans(p);
+      if(sp.length >= 3) out.push({tab:sp[0].textContent.replace(/[\[\]\s]/g,''), name:sp[1].textContent.trim(), text:nodeText(sp[2])});
+      else { var m = parseLine(nodeText(p)); if(m) out.push(m) }
+    });
+    return out;
+  }
+  function parseLine(line){
+    var m = line.match(/^\s*\[([^\]]*)\]\s*(.+?)\s*[:：]\s*([\s\S]*)$/);
+    if(m) return {tab:m[1].trim(), name:m[2].trim(), text:m[3].trim()};
+    return null;
+  }
+  var TABLINE = /^\s*\[([^\]]+)\]\s*$/;
+  function parseText(src){
+    var out = [];
+    var ls = src.replace(/\r/g,'').split('\n');
+    for(var i=0;i<ls.length;i++){
+      var line = ls[i];
+      if(!line.trim()) continue;
+      var m = parseLine(line);
+      var nx = i+1 < ls.length ? ls[i+1].match(TABLINE) : null;
+      if(nx && !m && !TABLINE.test(line)){ out.push({tab:nx[1].trim(), name:line.trim(), text:''}); i++; continue }
+      if(m) out.push(m);
+      else if(out.length) out[out.length-1].text += (out[out.length-1].text ? '\n' : '') + line.trim();
+    }
+    return out;
+  }
+  function norm(s){ return String(s).replace(/[０-９＜＝]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0) }) }
+  function parse(src){
+    if(/<p[\s>]/i.test(src) && /<span/i.test(src)) return parseHTML(src);
+    return parseText(src);
+  }
+
+  // ---- ロールの判定 ----
+  var ROLL = /\(?\s*1D100\s*(?:<=|≦)\s*(\d+)(?:\s*,\s*(\d+))?/i;
+  var COMBO = /CBRB?\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)/i;
+  function isRollLine(l){ return (ROLL.test(l) || COMBO.test(l)) && /＞|→/.test(l) }
+  // かっこ書き：専門分野は残し、補正などのメモ書きだけ外す。全角・半角のかっこはそろえる
+  var MEMO = /補正|ペナルティ|ボーナス|修正|±|[+\-＋－]\s*\d|^\s*[\d０-９]+\s*$/;
+  function cleanName(nm){
+    nm = String(nm).replace(/\s+/g,' ').trim();
+    nm = nm.replace(/\(/g,'（').replace(/\)/g,'）');
+    nm = nm.replace(/\s*（([^（）]*)）/g, function(all, inner){
+      if(!MEMO.test(inner)) return '（' + inner.trim() + '）';
+      // 「拳銃・ペナルティは0に±」のように専門分野とメモが混ざっていたら、専門分野だけ残す
+      var keep = inner.split(/[・、,，]/).map(function(x){ return x.trim() }).filter(function(x){ return x && !MEMO.test(x) });
+      return keep.length ? '（' + keep.join('・') + '）' : '';
+    });
+    return nm.trim();
+  }
+  var BRACKETS = /【([^】]+)】|［([^］]+)］|《([^》]+)》|〈([^〉]+)〉|<([^<>=\d][^<>]*)>|\[([^\]]+)\]/g;
+  function bracketNames(pre){
+    var a = [], m; BRACKETS.lastIndex = 0;
+    while((m = BRACKETS.exec(pre))){ for(var i=1;i<m.length;i++){ if(m[i]){ a.push(m[i].trim()); break } } }
+    return a;
+  }
+  function skillName(pre){
+    pre = pre.replace(/\s+/g,' ').trim();
+    var br = bracketNames(pre);
+    if(br.length) return cleanName(br[0]);
+    var t = pre.split(' ');
+    if(t.length && /(CC|CBR|D100|<=|≦|^s?\d|^x\d)/i.test(t[0])) t.shift();
+    if(t.length && /(CC|CBR|D100|<=|≦)/i.test(t[0])) t.shift();
+    // 「射撃 (拳銃)」のようにかっこの前に空白があるときもつなげる
+    var nm = (t[0]||'').trim();
+    if(t[1] && /^[（(]/.test(t[1])) nm += t[1];
+    return cleanName(nm);
+  }
+  // かっこの外にある「と・＆」などで分ける（組み合わせロール用）
+  function splitCombo(name){
+    var parts = [], cur = '', depth = 0;
+    for(var i=0;i<name.length;i++){
+      var c = name.charAt(i);
+      if(c === '（' || c === '(') depth++;
+      if(c === '）' || c === ')') depth = Math.max(0, depth-1);
+      if(depth === 0 && /[と・＆&＋+、,，\/／]/.test(c)){ if(cur.trim()) parts.push(cur.trim()); cur = ''; continue }
+      cur += c;
+    }
+    if(cur.trim()) parts.push(cur.trim());
+    return parts;
+  }
+  function resultWord(w){
+    w = String(w);
+    if(/失敗|ファンブル/.test(w) && !/部分的成功/.test(w)) return null;
+    if(/クリティカル|決定的成功/.test(w)) return 'クリティカル';
+    if(/イクストリーム/.test(w)) return 'イクストリーム';
+    if(/ハード|スペシャル/.test(w)) return 'ハード';
+    if(/成功/.test(w)) return 'レギュラー';
+    return null;
+  }
+  function resultOf(line){
+    var parts = line.split(/＞|→/);
+    return resultWord((parts[parts.length-1]||'').trim());
+  }
+  function tidy(l){
+    return String(l)
+      .replace(/\s*[#＃]\s*\d+\s*/g,' ')
+      .replace(/\s*ボーナス・ペナルティダイス\s*[\[［]\s*[0０]\s*[\]］]\s*/g,' ')
+      .replace(/\s{2,}/g,' ').trim();
+  }
+  function expandRepeat(arr){
+    var out = [];
+    arr.forEach(function(l){
+      var parts = l.split(/\s*(?=[#＃]\d+\s*\(\s*1D100)/i);
+      if(parts.length < 2){ out.push(l); return }
+      var head = parts[0];
+      if(/\(\s*1D100/i.test(head)){ parts.forEach(function(p){ out.push(p) }); return }
+      parts.slice(1).forEach(function(p){ out.push(head + ' ' + p) });
+    });
+    return out;
+  }
+  function bpDice(line){
+    var m = line.match(/ボーナス・ペナルティダイス\s*\[\s*([-+]?\d+)\s*\]/);
+    if(m) return parseInt(m[1],10) || 0;
+    m = line.match(/CC\s*\(\s*([-+]?\d+)\s*\)/i);
+    if(m) return parseInt(m[1],10) || 0;
+    return 0;
+  }
+
+  // ---- 名前のまとめ ----
+  function autoMerge(name){
+    var base = name.replace(/\s*[（(][^（）()]*[）)]\s*$/,'').trim();
+    if(base && base !== name && rollNames.indexOf(base) >= 0) return base;
+    return '';
+  }
+  function mergeTarget(name){
+    if(Object.prototype.hasOwnProperty.call(prefs.merges, name)){
+      var t = prefs.merges[name];
+      return (t && t !== name && rollNames.indexOf(t) >= 0) ? t : '';
+    }
+    return autoMerge(name);
+  }
+  // まとめ先をたどって最後の名前を出す。輪になっていたら null
+  function effName(name){
+    var seen = {}, cur = name;
+    for(var i=0;i<20;i++){
+      if(seen[cur]) return null;
+      seen[cur] = 1;
+      var t = mergeTarget(cur);
+      if(!t) return cur;
+      cur = t;
+    }
+    return null;
+  }
+
+  // ---- 範囲の候補（KP・NPCの発言） ----
+  function rangeCandidates(){
+    var speakersWithRoll = {};
+    messages.forEach(function(m){ if(isRollLine(m.text)) speakersWithRoll[m.name] = 1 });
+    var hasKP = messages.some(function(m){ return isKP(m.name) });
+    var out = [];
+    messages.forEach(function(m, i){
+      if(tabOn[m.tab] === false) return;
+      var who = hasKP ? isKP(m.name) : (!speakersWithRoll[m.name] || charOn[m.name] === false);
+      if(!who) return;
+      if(isRollLine(m.text)) return;
+      var first = (m.raw || m.text).split('\n')[0].trim();
+      if(!first || first.length > 60) return;
+      out.push({i:i, label:(m.name ? m.name + '：' : '') + first});
+    });
+    return out;
+  }
+  function fillRange(){
+    var c = rangeCandidates();
+    var fs = $('fromSel'), ts = $('toSel');
+    var fv = fs.value, tv = ts.value;
+    fs.innerHTML = '<option value="">ログの先頭</option>';
+    ts.innerHTML = '<option value="">ログの最後</option>';
+    c.forEach(function(o){
+      var a = document.createElement('option'); a.value = o.i; a.textContent = o.label; fs.appendChild(a);
+      var b = document.createElement('option'); b.value = o.i; b.textContent = o.label; ts.appendChild(b);
+    });
+    if(fv && fs.querySelector('option[value="'+fv+'"]')) fs.value = fv;
+    if(tv && ts.querySelector('option[value="'+tv+'"]')) ts.value = tv;
+    $('rangeNote').textContent = messages.length
+      ? (c.length ? 'KP・NPCの発言（シーン名など）から選べます。候補'+c.length+'件。' : 'KP・NPCの短い発言が見つからなかったので、「文字で探して区切る」を使ってください。')
+      : 'ログを読み込むと、KP・NPCの発言（シーン名など）から選べるようになります。';
+  }
+
+  // ---- 抽出 ----
+  function findRange(){
+    var fromT = $('from').value.trim(), toT = $('to').value.trim();
+    var start = 0, end = messages.length, notes = [];
+    function hits(t, from){ var a = []; for(var i=from;i<messages.length;i++){ if(messages[i].text.indexOf(t)>=0 || (messages[i].raw||'').indexOf(t)>=0 || messages[i].name.indexOf(t)>=0) a.push(i) } return a }
+    if(fromT){
+      var h = hits(fromT, 0);
+      if(!h.length) return {error:'「'+fromT+'」を含む発言が見つかりませんでした。文字が合っているか（全角・半角も）確かめてください。'};
+      start = h[0];
+      if(h.length > 1) notes.push('「'+fromT+'」を含む発言が'+h.length+'件あったので、最初のものから数えました');
+    }else if($('fromSel').value !== ''){
+      start = parseInt($('fromSel').value,10);
+    }
+    if(toT){
+      var h2 = hits(toT, fromT ? start+1 : start);
+      if(!h2.length) return {error:'「'+toT+'」を含む発言が「'+(fromT||'ここから')+'」より後に見つかりませんでした。'};
+      end = h2[0] + 1;
+    }else if($('toSel').value !== ''){
+      end = parseInt($('toSel').value,10) + 1;
+    }
+    if(isNaN(start) || isNaN(end)) return {error:'範囲を読み取れませんでした。「ここから」「ここまで」を選び直してください。'};
+    if(end <= start) return {error:'「ここまで」が「ここから」より前になっています。選び直してください。'};
+    return {start:start, end:end, notes:notes};
+  }
+
+  function extract(){
+    var exList = $('ex').value.split(/[,、，]/).map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
+    var rg = findRange(); if(rg.error) return rg;
+    // まとめ先のチェックが外れていないか、輪になっていないか確かめる
+    for(var q=0;q<rollNames.length;q++){
+      var nm0 = rollNames[q];
+      if(charOn[nm0] === false) continue;
+      var en = effName(nm0);
+      if(en === null) return {error:'「'+nm0+'」のまとめ先が輪になっています。キャラクターの「まとめ先」を選び直してください。'};
+      if(en !== nm0 && charOn[en] === false) return {error:'「'+nm0+'」は「'+en+'」にまとめていますが、「'+en+'」のチェックが外れています。どちらかを選び直してください。'};
+    }
+    var noBP = $('nobp').checked;
+    var pcs = {}, order = [], rolls = 0, skipped = 0, bpSkipped = 0, combos = 0;
+    function pcOf(n){ if(!pcs[n]){ pcs[n] = {skills:{}, list:[]}; order.push(n) } return pcs[n] }
+    function excluded(name){ var low = name.toLowerCase(); return exList.some(function(x){return low.indexOf(x)>=0}) }
+    function add(pcName, name, target, res, line, rawL, tab, flag){
+      if(excluded(name)){ skipped++; return }
+      var p = pcOf(pcName);
+      if(!p.skills[name]){ p.skills[name] = {name:name, count:0, target:0, best:'レギュラー', lines:[], flag:''}; p.list.push(name) }
+      var s = p.skills[name];
+      s.count++; s.target = Math.max(s.target, target);
+      if(flag) s.flag = flag;
+      if(RANK[res] > RANK[s.best]) s.best = res;
+      s.lines.push(line);
+      if(!s.bestRaw || RANK[res] > s.bestR){ s.bestRaw = rawL; s.bestR = RANK[res]; s.tab = tab }
+    }
+    for(var k=rg.start;k<rg.end;k++){
+      var m = messages[k];
+      if(tabOn[m.tab] === false || charOn[m.name] === false) continue;
+      var who = effName(m.name) || m.name;
+      var lines = expandRepeat(m.text.split('\n'));
+      var rawLines = expandRepeat((m.raw || m.text).split('\n'));
+      if(rawLines.length !== lines.length) rawLines = lines;
+      for(var n=0;n<lines.length;n++){
+        var line = lines[n];
+        if(!isRollLine(line)) continue;
+        rolls++;
+        pcOf(who);
+        var res = resultOf(line);
+        // 組み合わせロールの目標値（CBR(60,40) や 1D100<=60,40）
+        var cm = line.match(COMBO), rmAll = line.match(ROLL);
+        var targets = cm ? [parseInt(cm[1],10), parseInt(cm[2],10)]
+                         : (rmAll && rmAll[2] ? [parseInt(rmAll[1],10), parseInt(rmAll[2],10)] : null);
+        // 技能名の前の部分
+        var idx = -1, mm, re = /\(\s*1D100/gi;
+        while((mm = re.exec(line))) idx = mm.index;
+        if(idx < 0) idx = line.search(/＞|→/);
+        var pre = line.slice(0, idx).replace(/#\d+/g,'');
+        var back = n-1, preIdx = -1;
+        while(!pre.trim() && back >= 0){
+          var bl = lines[back].replace(/#\d+/g,'').trim();
+          if(bl && !ROLL.test(bl)){ pre = bl; preIdx = back }
+          back--;
+        }
+        var rawL = (rawLines[n] || line).trim();
+        if(preIdx >= 0) rawL = (rawLines[preIdx] || lines[preIdx]).trim() + ' ' + rawL;
+        rawL = tidy(rawL);
+        var shown = tidy(line);
+
+        if(targets){
+          combos++;
+          // それぞれの結果（25[成功,失敗] のような並び）
+          var tail = line.slice(Math.max(idx,0));
+          var bm = tail.match(/\[([^\]]*(?:成功|失敗|ファンブル|クリティカル|スペシャル)[^\]]*)\]/);
+          var each = bm ? bm[1].split(/[,，、]/).map(function(w){ return resultWord(w.trim()) }) : null;
+          if(each && each.length !== 2) each = null;
+          if(!each){
+            if(!res) continue;
+            if(/部分的/.test(line.split(/＞|→/).pop())) each = null;
+            else each = [res, res];
+          }
+          if(noBP && bpDice(line) !== 0){ if(res || (each && (each[0]||each[1]))) bpSkipped++; continue }
+          var br = bracketNames(pre).map(cleanName);
+          var names = br.length >= 2 ? br.slice(0,2) : splitCombo(skillName(pre) || '');
+          if(each && names.length === 2){
+            for(var z=0;z<2;z++){ if(each[z]) add(who, cleanName(names[z]), targets[z], each[z], shown, rawL, m.tab, '') }
+          }else{
+            if(!res) continue;
+            var whole = skillName(pre) || '（技能名なし）';
+            add(who, whole, Math.max(targets[0], targets[1]), res, shown, rawL, m.tab, 'combo');
+          }
+          continue;
+        }
+
+        if(!res) continue;
+        if(noBP && bpDice(line) !== 0){ bpSkipped++; continue }
+        var rm = line.slice(idx).match(ROLL) || rmAll;
+        if(!rm) continue;
+        var name = skillName(pre) || '（技能名なし）';
+        add(who, name, parseInt(rm[1],10), res, shown, rawL, m.tab, '');
+      }
+    }
+    // 結果画面で直した値・外した技能を戻す
+    order.forEach(function(pn){
+      var p = pcs[pn];
+      p.list.forEach(function(sn){
+        var o = overrides[pn + '\u0000' + sn];
+        if(o){ if(o.target) p.skills[sn].target = o.target; p.skills[sn].off = !!o.off }
+      });
+    });
+    return {pcs:pcs, order:order, rolls:rolls, skipped:skipped, bpSkipped:bpSkipped, range:[rg.start, rg.end], notes:rg.notes};
+  }
+
+  // ---- 画面：タブとキャラクター ----
+  function tabChips(values){
+    var box = $('tabs'); box.innerHTML = '';
+    if(!values.length){ box.innerHTML = '<span class="note" style="margin:0">なし</span>'; return }
+    values.forEach(function(v){
+      if(!(v in tabOn)) tabOn[v] = !/雑談|other/i.test(v);
+      var l = document.createElement('label'); l.className = 'chip';
+      var c = document.createElement('input'); c.type = 'checkbox'; c.checked = tabOn[v];
+      c.onchange = function(){ tabOn[v] = c.checked; fillRange(); changed() };
+      l.appendChild(c); l.appendChild(document.createTextNode(v || '（無名）'));
+      box.appendChild(l);
+    });
+  }
+  function charRows(){
+    var box = $('chars'); box.innerHTML = '';
+    if(!messages.length){ box.innerHTML = '<span class="note" style="margin:0">ログを読み込むと表示されます</span>'; return }
+    if(!rollNames.length){ box.innerHTML = '<span class="note" style="margin:0">技能ロールをした人が見つかりませんでした</span>'; return }
+    rollNames.forEach(function(v){
+      if(!(v in charOn)) charOn[v] = (v in prefs.chars) ? prefs.chars[v] : !isKP(v);
+      var row = document.createElement('div'); row.className = 'crow' + (charOn[v] ? '' : ' off');
+      var l = document.createElement('label'); l.className = 'cn';
+      var c = document.createElement('input'); c.type = 'checkbox'; c.checked = charOn[v];
+      var nm = document.createElement('span'); nm.textContent = v || '（無名）';
+      l.appendChild(c); l.appendChild(nm);
+      if(isKP(v)) { var t = document.createElement('span'); t.className = 'tag'; t.textContent = 'KP・NPC'; nm.appendChild(t) }
+      c.onchange = function(){
+        charOn[v] = c.checked; prefs.chars[v] = c.checked; savePrefs();
+        row.classList.toggle('off', !c.checked); fillRange(); changed();
+      };
+      row.appendChild(l);
+      if(rollNames.length > 1){
+        var mg = document.createElement('label'); mg.className = 'mg';
+        mg.appendChild(document.createTextNode('まとめ先'));
+        var sel = document.createElement('select'); sel.setAttribute('aria-label', v + 'のまとめ先');
+        var auto = autoMerge(v);
+        var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'まとめない'; sel.appendChild(o0);
+        rollNames.forEach(function(o){
+          if(o === v) return;
+          var op = document.createElement('option'); op.value = o; op.textContent = o + (o === auto ? '（自動）' : ''); sel.appendChild(op);
+        });
+        sel.value = mergeTarget(v);
+        sel.onchange = function(){
+          if(sel.value === auto) delete prefs.merges[v];   // 自動と同じなら覚えない
+          else prefs.merges[v] = sel.value;
+          savePrefs(); changed();
+        };
+        mg.appendChild(sel); row.appendChild(mg);
+      }
+      box.appendChild(row);
+    });
+  }
+  function uniq(a){var s={},o=[];a.forEach(function(x){if(!s[x]){s[x]=1;o.push(x)}});return o}
+
+  function load(src, lbl){
+    var failed = false;
+    try{ messages = parse(src) }catch(e){ messages = []; failed = true }
+    messages.forEach(function(m){ m.raw = m.text; m.text = norm(m.text) });
+    tabOn = {}; charOn = {}; overrides = {}; hasRun = false;
+    $('fromSel').value = ''; $('toSel').value = '';
+    var tabs = uniq(messages.map(function(m){return m.tab}));
+    rollNames = uniq(messages.filter(function(m){return isRollLine(m.text)}).map(function(m){return m.name}));
+    tabChips(tabs);
+    charRows();
+    fillRange();
+    applyMode();
+    if(failed) setLoaded('ログを読み取る途中でエラーが起きました。ココフォリアから出力したログか確かめてください。', true);
+    else if(!messages.length) setLoaded('発言を読み取れませんでした。ココフォリアのログか確かめてください。', true);
+    else if(!rollNames.length) setLoaded(lbl + '：発言' + messages.length + '件（技能ロールは見つかりませんでした）', false);
+    else setLoaded(lbl + '：発言' + messages.length + '件・ロールした人' + rollNames.length + '人', false);
+    $('out').hidden = true; setStatus('');
+  }
+
+  // ---- 結果の文 ----
+  function palette(name, p){
+    var lines = [];
+    p.list.forEach(function(sn){
+      var s = p.skills[sn];
+      if(s.off) return;
+      // 7版・パルプは96以上でも成功するので95で止める。6版は技能値をそのまま使う
+      var t = mode === '6' ? s.target : Math.min(s.target, 95);
+      lines.push('1D100>' + t + ' 【' + sn + '】成長チェック（' + name + '）');
+    });
+    if(!lines.length) return '（' + name + '：成長できる技能はありません）';
+    return '【成長チェック】' + name + '\n' + lines.join('\n');
+  }
+  function listText(name, p){
+    var a = [name], cur = null, done = {};
+    p.list.forEach(function(sn){
+      var s = p.skills[sn];
+      if(s.off || !s.bestRaw || done[s.bestRaw]) return;
+      done[s.bestRaw] = 1;
+      if(s.tab !== cur){ a.push('[' + (s.tab || 'main') + ']'); cur = s.tab }
+      a.push(s.bestRaw);
+    });
+    if(a.length === 1) a.push('（成長できる技能はありません）');
+    return a.join('\n');
+  }
+  function liveCount(p){ return p.list.filter(function(sn){ return !p.skills[sn].off }).length }
+
+  // ---- 結果の表示 ----
+  var current = null, picked = null;
+  function render(r){
+    current = r;
+    var box = $('result'); box.innerHTML = '';
+    if(!r.order.length){ box.innerHTML = '<p class="note">範囲内に技能ロールが見つかりませんでした。範囲やタブ・キャラクターの選び方を確かめてください。</p>'; return }
+    if(picked !== null && r.order.indexOf(picked) < 0) picked = null;
+
+    // 上：人ごとの要約（押すとその人だけ表示）
+    var sum = document.createElement('div'); sum.className = 'sum'; sum.setAttribute('role','group'); sum.setAttribute('aria-label','表示する人');
+    var btns = [];
+    function mk(n){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+      b.onclick = function(){ picked = n; show() };
+      btns.push({el:b, n:n}); sum.appendChild(b); return b;
+    }
+    function relabel(){
+      btns.forEach(function(x){
+        if(x.n === null){ x.el.textContent = '全員'; return }
+        x.el.innerHTML = esc(x.n) + ' <b>' + liveCount(r.pcs[x.n]) + '</b>';
+        x.el.setAttribute('aria-label', x.n + '：成長できる技能' + liveCount(r.pcs[x.n]) + 'つ');
+      });
+    }
+    if(r.order.length > 1) mk(null);
+    r.order.forEach(function(n){ mk(n) });
+    box.appendChild(sum);
+
+    var allBar = document.createElement('div'); allBar.className = 'allbar';
+    var allL = document.createElement('button'); allL.type = 'button'; allL.className = 'small'; allL.textContent = '全員分の一覧をコピー';
+    var allP = document.createElement('button'); allP.type = 'button'; allP.className = 'small'; allP.textContent = '全員分のパレットをコピー';
+    allBar.appendChild(allL); allBar.appendChild(allP);
+    var allDet = document.createElement('details'); allDet.innerHTML = '<summary>全員分の一覧を見る</summary>';
+    var allPre = document.createElement('pre'); allPre.className = 'box'; allDet.appendChild(allPre);
+    var allPal = document.createElement('pre'); allPal.className = 'box'; allPal.hidden = true;
+    function updAll(){
+      allPre.textContent = r.order.map(function(n){ return listText(n, r.pcs[n]) }).join('\n\n');
+      allPal.textContent = r.order.map(function(n){ return palette(n, r.pcs[n]) }).join('\n\n');
+      relabel();
+    }
+    allL.onclick = function(){ copyText(allL, allPre.textContent, '全員分の一覧をコピー', function(){ allDet.open = true; selectPre(allPre) }) };
+    allP.onclick = function(){ copyText(allP, allPal.textContent, '全員分のパレットをコピー', function(){ allPal.hidden = false; selectPre(allPal) }) };
+    if(r.order.length > 1){ box.appendChild(allBar); box.appendChild(allDet); box.appendChild(allPal) }
+
+    var divs = {};
+    function show(){
+      Object.keys(divs).forEach(function(k){ divs[k].hidden = (picked !== null && k !== picked) });
+      btns.forEach(function(b){ b.el.classList.toggle('on', b.n === picked); b.el.setAttribute('aria-pressed', b.n === picked ? 'true' : 'false') });
+      allBar.hidden = allDet.hidden = picked !== null;
+    }
+
+    r.order.forEach(function(name){
+      var p = r.pcs[name];
+      var div = document.createElement('div'); div.className = 'pc';
+      var h = document.createElement('h3');
+      h.innerHTML = '<span class="nm">' + esc(name) + '</span><span class="cnt"></span>';
+      div.appendChild(h);
+      var cnt = h.querySelector('.cnt');
+      if(!p.list.length){ var none = document.createElement('p'); none.className = 'note'; none.textContent = '成長できる技能はありません（技能ロールが失敗か、数えない技能だけでした）。'; div.appendChild(none) }
+      var skBox = document.createElement('div');
+      var pal = document.createElement('pre'); pal.className = 'box';
+      var lst = document.createElement('pre'); lst.className = 'box';
+      function upd(){ pal.textContent = palette(name, p); lst.textContent = listText(name, p); cnt.textContent = '成長できる技能 ' + liveCount(p) + 'つ'; updAll() }
+      p.list.forEach(function(sn){
+        var s = p.skills[sn], key = name + '\u0000' + sn;
+        var row = document.createElement('div'); row.className = 'sk' + (s.off ? ' off' : '');
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !s.off; cb.setAttribute('aria-label', sn + 'を数える');
+        var nm = document.createElement('span'); nm.className = 'sn'; nm.textContent = sn;
+        if(s.flag === 'combo'){ var t = document.createElement('span'); t.className = 'tag'; t.textContent = '組み合わせ'; t.title = '技能名を分けられなかったので、まとめて出しています'; nm.appendChild(t) }
+        var ct = document.createElement('span'); ct.className = 'ct'; ct.textContent = '成功' + s.count + '回・最高' + label(s.best);
+        var numW = document.createElement('label'); numW.className = 'num';
+        var num = document.createElement('input'); num.type = 'number'; num.min = 1; num.max = 999; num.inputMode = 'numeric'; num.value = s.target; num.setAttribute('aria-label', sn + 'の技能値');
+        numW.appendChild(num);
+        cb.onchange = function(){ s.off = !cb.checked; row.classList.toggle('off', s.off); (overrides[key] = overrides[key] || {}).off = s.off; upd() };
+        num.oninput = function(){ var v = parseInt(num.value,10); if(v > 0 && v < 1000){ s.target = v; (overrides[key] = overrides[key] || {}).target = v; upd() } };
+        num.onblur = function(){ num.value = s.target };
+        row.appendChild(cb); row.appendChild(nm); row.appendChild(numW); row.appendChild(ct);
+        skBox.appendChild(row);
+      });
+      div.appendChild(skBox);
+      if(p.list.length){
+        var bt = document.createElement('div'); bt.className = 'pcbtn';
+        var copyL = document.createElement('button'); copyL.type = 'button'; copyL.className = 'small'; copyL.textContent = '一覧をコピー';
+        var copyP = document.createElement('button'); copyP.type = 'button'; copyP.className = 'small'; copyP.textContent = 'パレットをコピー';
+        bt.appendChild(copyL); bt.appendChild(copyP); div.appendChild(bt);
+        var d1 = document.createElement('details'); d1.innerHTML = '<summary>一覧を見る（ログと同じ形）</summary>'; d1.appendChild(lst); div.appendChild(d1);
+        var d2 = document.createElement('details'); d2.innerHTML = '<summary>チャットパレットを見る</summary>'; d2.appendChild(pal); div.appendChild(d2);
+        var d3 = document.createElement('details'); d3.innerHTML = '<summary>成功したロールをすべて見る</summary>';
+        var ul = document.createElement('ul'); ul.className = 'log';
+        p.list.forEach(function(sn){ p.skills[sn].lines.forEach(function(l){ var li = document.createElement('li'); li.textContent = sn + '：' + l; ul.appendChild(li) }) });
+        d3.appendChild(ul); div.appendChild(d3);
+        copyL.onclick = function(){ copyText(copyL, lst.textContent, '一覧をコピー', function(){ d1.open = true; selectPre(lst) }) };
+        copyP.onclick = function(){ copyText(copyP, pal.textContent, 'パレットをコピー', function(){ d2.open = true; selectPre(pal) }) };
+      }
+      pal.textContent = palette(name, p); lst.textContent = listText(name, p); cnt.textContent = '成長できる技能 ' + liveCount(p) + 'つ';
+      divs[name] = div;
+      box.appendChild(div);
+    });
+    updAll();
+    show();
+  }
+  function copyText(btn, text, lbl, fallback){
+    var done = function(){ btn.textContent = 'コピーしました'; setTimeout(function(){ btn.textContent = lbl }, 1500) };
+    var fail = function(){ try{ fallback() }catch(e){} btn.textContent = '選択しました（長押しでコピー）'; setTimeout(function(){ btn.textContent = lbl }, 2500) };
+    try{
+      if(!navigator.clipboard || !navigator.clipboard.writeText){ fail(); return }
+      navigator.clipboard.writeText(text).then(done, fail);
+    }catch(e){ fail() }
+  }
+  function selectPre(el){ try{ var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); el.scrollIntoView({block:'nearest'}) }catch(e){} }
+
+  // ---- 抽出して表示 ----
+  function run(scroll){
+    if(!messages.length){ setStatus('先にログを読み込んでください。', 'err'); $('out').hidden = true; return }
+    var r;
+    try{ r = extract() }catch(e){ r = {error:'抽出中にエラーが起きました。ログの形式を確かめてください。'} }
+    if(r.error){ setStatus(esc(r.error), 'err'); $('out').hidden = true; return }
+    var extra = [];
+    if(r.skipped) extra.push('数えない技能の成功' + r.skipped + '回は除きました');
+    if(r.bpSkipped) extra.push('ボーナス・ペナルティダイス付きの成功' + r.bpSkipped + '回は数えていません');
+    (r.notes || []).forEach(function(n){ extra.push(n) });
+    setStatus('<span class="ok">範囲内の発言' + (r.range[1]-r.range[0]) + '件、技能ロール' + r.rolls + '回を確かめました。</span>' + (extra.length ? '<br>' + esc(extra.join('。')) + '。' : ''));
+    try{ render(r) }
+    catch(e){ setStatus('結果を表示する途中でエラーが起きました。ページを読み込み直してください。', 'err'); $('out').hidden = true; return }
+    $('out').hidden = false;
+    hasRun = true;
+    if(scroll){ try{ $('out').scrollIntoView({behavior:'smooth', block:'start'}) }catch(e){ $('out').scrollIntoView() } }
+  }
+  // 一度抽出したあとは、設定を変えると結果をすぐ作り直す
+  var ct;
+  function changed(){
+    if(!hasRun) return;
+    clearTimeout(ct); ct = setTimeout(function(){ run(false) }, 200);
+  }
+
+  // ---- ファイルの読み込み ----
+  function decode(buf){
+    var bytes = new Uint8Array(buf);
+    var nul = 0, len = Math.min(bytes.length, 4096);
+    for(var i=0;i<len;i++){ if(bytes[i] === 0) nul++ }
+    if(nul > 8) return {error:'文字のファイルではないようです。ココフォリアの「ログ出力」で保存した .html か .txt を選んでください。'};
+    if(typeof TextDecoder === 'undefined') return null;
+    var text = new TextDecoder('utf-8').decode(bytes);
+    var bad = (text.match(/\uFFFD/g) || []).length;
+    if(bad > 20){
+      try{ var sj = new TextDecoder('shift_jis').decode(bytes); if((sj.match(/\uFFFD/g) || []).length < bad) text = sj }catch(e){}
+    }
+    return {text:text};
+  }
+  function readFail(input, msg){
+    setLoaded(msg || 'ファイルを読み込めませんでした。もう一度選ぶか、ログを貼り付けてください。', true);
+    input.value = '';
+  }
+
+  // ---- イベント ----
+  $('file').onchange = function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var input = this;
+    if(f.size > MAX_BYTES){ readFail(input, 'ファイルが大きすぎます（30MBまで）。ログを分けて保存するか、必要な部分だけ貼り付けてください。'); return }
+    if(f.size === 0){ readFail(input, 'ファイルが空です。ログを出力し直してください。'); return }
+    setLoaded('読み込み中…', false);
+    var rd = new FileReader();
+    var useText = typeof TextDecoder === 'undefined';
+    rd.onload = function(){
+      try{
+        var src;
+        if(useText) src = String(rd.result);
+        else { var d = decode(rd.result); if(d && d.error){ readFail(input, d.error); return } src = d.text }
+        $('paste').value = ''; load(src, f.name); input.value = '';
+      }catch(e){ readFail(input) }
+    };
+    rd.onerror = function(){ readFail(input) };
+    try{ if(useText) rd.readAsText(f,'utf-8'); else rd.readAsArrayBuffer(f) }
+    catch(e){ readFail(input) }
+  };
+  var pt;
+  $('paste').oninput = function(){
+    clearTimeout(pt); var v = this.value;
+    pt = setTimeout(function(){
+      if(v.trim()) load(v, '貼り付け');
+      else { messages = []; rollNames = []; setLoaded('', false); $('out').hidden = true; setStatus(''); hasRun = false; fillRange(); charRows(); $('tabs').innerHTML = '<span class="note" style="margin:0">ログを読み込むと表示されます</span>' }
+    }, 300);
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function(r){
+    r.onchange = function(){ prefs.mode = modeSel(); savePrefs(); applyMode(); changed() };
+  });
+  $('nobp').onchange = function(){ prefs.nobp = this.checked; savePrefs(); changed() };
+  $('ex').oninput = function(){
+    var v = this.value.trim();
+    prefs.ex = (v === EX[mode]) ? null : this.value;
+    savePrefs(); changed();
+  };
+  $('fromSel').onchange = $('toSel').onchange = function(){ changed() };
+  $('from').oninput = $('to').oninput = function(){ changed() };
+  $('run').onclick = function(){ run(true) };
+  $('reset').onclick = function(){
+    prefs = {mode:'auto', nobp:true, ex:null, chars:{}, merges:{}};
+    try{ window.localStorage.removeItem(STORE_KEY) }catch(e){}
+    document.querySelector('input[name=mode][value=auto]').checked = true;
+    $('nobp').checked = true;
+    charOn = {};
+    applyMode(); charRows(); fillRange();
+    $('saveNote').textContent = canSave ? '設定を最初に戻しました。' : 'このブラウザでは設定を保存できません（閉じると元に戻ります）。';
+    $('saveNote').className = canSave ? 'msg ok' : 'msg err';
+    changed();
+  };
+  $('sample').onclick = function(){
+    var s = [
+      '[main] KP : シーン07 休息の朝',
+      '[main] 探索者A : CC<=65 【目星】 (1D100<=65) ボーナス・ペナルティダイス[0] ＞ 42 ＞ レギュラー成功',
+      '[main] 探索者A : CC<=50 【聞き耳】 (1D100<=50) ボーナス・ペナルティダイス[0] ＞ 77 ＞ 失敗',
+      '[main] 探索者B : CC<=60 射撃(拳銃) (1D100<=60) ボーナス・ペナルティダイス[0] ＞ 12 ＞ ハード成功',
+      '[main] 探索者B : CC<=25 射撃(ライフル/ショットガン) (1D100<=25) ボーナス・ペナルティダイス[0] ＞ 20 ＞ レギュラー成功',
+      '[main] 探索者B : CC<=60 【正気度ロール】 (1D100<=60) ボーナス・ペナルティダイス[0] ＞ 30 ＞ レギュラー成功',
+      '[main] KP : CC<=50 【NPCの目星】 (1D100<=50) ボーナス・ペナルティダイス[0] ＞ 10 ＞ ハード成功',
+      '[雑談] 探索者A : CC<=99 【テスト】 (1D100<=99) ボーナス・ペナルティダイス[0] ＞ 5 ＞ イクストリーム成功',
+      '[main] 探索者A（変装） : CC<=40 【変装】 (1D100<=40) ボーナス・ペナルティダイス[0] ＞ 20 ＞ ハード成功',
+      '[main] 探索者B : CC<=45 【回避】 (1D100<=45) ボーナス・ペナルティダイス[0] ＞ 3 ＞ クリティカル',
+      '[main] KP : シーン21 家庭菜園'
+    ].join('\n');
+    $('from').value = ''; $('to').value = '';
+    $('paste').value = s; load(s, 'サンプル');
+    // 範囲の例：休息の朝 から 家庭菜園 まで
+    var fs = $('fromSel'), ts = $('toSel');
+    Array.prototype.forEach.call(fs.options, function(o){ if(/休息の朝/.test(o.textContent)) fs.value = o.value });
+    Array.prototype.forEach.call(ts.options, function(o){ if(/家庭菜園/.test(o.textContent)) ts.value = o.value });
+  };
+
+  // ---- 保存した設定を画面に戻す ----
+  (function(){
+    var r = document.querySelector('input[name=mode][value="' + prefs.mode + '"]'); if(r) r.checked = true;
+    $('nobp').checked = prefs.nobp;
+    if(prefs.ex !== null) $('ex').value = prefs.ex;
+    applyMode();
+    if(prefs.mode !== 'auto' || !prefs.nobp || prefs.ex !== null) $('advanced').open = true;
+  })();
+})();
+</script>
+</body>
+</html>
