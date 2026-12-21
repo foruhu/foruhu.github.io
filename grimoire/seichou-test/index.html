@@ -71,6 +71,7 @@ button.quiet{background:transparent}
 .crow label.cn{display:flex;align-items:center;gap:10px;flex:1 1 12em;min-height:40px;cursor:pointer;word-break:break-all}
 .crow input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .crow .mg{display:flex;align-items:center;gap:6px;flex:1 1 13em;font-size:13px;color:var(--sub)}
+.crow .mg span{white-space:nowrap;flex:none}
 .crow .mg select{min-height:40px;font-size:14px;padding:6px 30px 6px 8px}
 .crow.off .cn{color:var(--sub);text-decoration:line-through}
 .tag{display:inline-block;font-size:11px;border:1px solid var(--frame);color:var(--sub);padding:0 6px;line-height:1.7;margin-left:4px;white-space:nowrap;text-decoration:none}
@@ -650,7 +651,7 @@ ul.log li{margin:2px 0;word-break:break-all}
       row.appendChild(l);
       if(rollNames.length > 1){
         var mg = document.createElement('label'); mg.className = 'mg';
-        mg.appendChild(document.createTextNode('まとめ先'));
+        var mgl = document.createElement('span'); mgl.textContent = 'まとめ先'; mg.appendChild(mgl);
         var sel = document.createElement('select'); sel.setAttribute('aria-label', v + 'のまとめ先');
         var auto = autoMerge(v);
         var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'まとめない'; sel.appendChild(o0);
