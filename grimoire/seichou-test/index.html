@@ -41,7 +41,7 @@ h1{font-size:24px;margin:0;color:#f3f1ea}
 .sub{color:var(--sub)}
 .note{font-size:13px;color:var(--sub);margin:6px 0 0}
 label.f{display:block;font-size:14px;color:var(--ink);margin:14px 0 6px}
-textarea,input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--frame);border-radius:0;background:var(--sunk);color:var(--ink);min-height:46px}
+textarea,input[type=text],input[type=search],select{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--frame);border-radius:0;background:var(--sunk);color:var(--ink);min-height:46px}
 textarea{min-height:120px;resize:vertical;font-family:var(--f-mono);font-size:14px;line-height:1.55}
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px;text-overflow:ellipsis}
 textarea:focus,input:focus,select:focus,button:focus-visible,summary:focus-visible,.file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
@@ -72,6 +72,26 @@ button.quiet{background:transparent}
 .crow input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .crow .mg{display:flex;align-items:center;gap:6px;flex:1 1 13em;font-size:13px;color:var(--sub)}
 .crow .mg span{white-space:nowrap;flex:none}
+.crow .pl{display:flex;align-items:center;gap:6px;flex:1 1 10em;font-size:13px;color:var(--sub)}
+.crow .pl span{white-space:nowrap;flex:none}
+.crow .pl input{min-height:40px;font-size:14px;padding:6px 8px}
+.crow .peek{flex-basis:100%;font-size:12px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px;margin:0;padding-left:18px}
+.crow .peek li{word-break:break-all;margin:2px 0}
+button.tiny{min-height:34px;font-size:12px;padding:2px 10px;flex:none}
+.cands{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cands:empty{display:none}
+.cands h3{font-family:var(--f-body);font-weight:700;font-size:14px;margin:4px 0 0;color:var(--ink);letter-spacing:0}
+.cand{border:1px dashed var(--accent);background:var(--sunk);padding:8px 10px;font-size:14px;word-break:break-all}
+.cand .why{display:block;font-size:12px;color:var(--sub)}
+.cand .row{margin-top:6px}
+.cand select{min-height:40px;font-size:14px;padding:6px 30px 6px 8px;width:auto;max-width:100%}
+.sw{display:inline-block;width:12px;height:12px;border:1px solid var(--frame);vertical-align:-1px;margin-right:4px}
+.qf{margin-top:8px}
+.qf select{flex:1 1 12em;width:auto}
+ol.hits{list-style:none;margin:8px 0 0;padding:0}
+ol.hits li{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px;word-break:break-all;white-space:pre-wrap}
+ol.hits .meta{display:block;font-size:12px;color:var(--sub);white-space:normal}
+mark{background:#5a4712;color:#ffe9b0;padding:0 1px}
 .crow .mg select{min-height:40px;font-size:14px;padding:6px 30px 6px 8px}
 .crow.off .cn{color:var(--sub);text-decoration:line-through}
 .tag{display:inline-block;font-size:11px;border:1px solid var(--frame);color:var(--sub);padding:0 6px;line-height:1.7;margin-left:4px;white-space:nowrap;text-decoration:none}
@@ -160,7 +180,9 @@ ul.log li{margin:2px 0;word-break:break-all}
 
   <label class="f">数えるキャラクター</label>
   <div class="chars" id="chars"><span class="note" style="margin:0">ログを読み込むと表示されます</span></div>
-  <p class="note">名前に「KP」「GM」「NPC」が入っている人は最初から外しています。外した人とまとめ先は、次に開いたときも覚えています。</p>
+  <datalist id="plList"></datalist>
+  <div class="cands" id="cands" aria-live="polite"></div>
+  <p class="note">名前に「KP」「GM」「NPC」が入っている人は最初から外しています。「PL」に同じ名前を書いたキャラクターは1つにまとめます。外した人・PL名・まとめ先は、次に開いたときも覚えています。</p>
 
   <details class="more" id="advanced">
     <summary>詳しい設定（タブ・ルール・数えない技能）</summary>
@@ -189,6 +211,20 @@ ul.log li{margin:2px 0;word-break:break-all}
   <h2 id="h-out"><span class="no">3</span>成長チェックできる技能</h2>
   <div id="result"></div>
   <p class="note">技能値はログに出た目標値の最大です。補正込みの値のこともあるので、違っていたら直してください（チャットパレットに入ります）。チェックを外した技能は一覧とパレットから消えます。</p>
+</section>
+
+<section class="panel" id="searchPanel" aria-labelledby="h-search">
+  <h2 id="h-search"><span class="no">検</span>ログを検索</h2>
+  <p class="note" style="margin-top:0">言葉を含む発言を、発言した順に出します。範囲や抽出の結果には影響しません。</p>
+  <label class="f" for="q">探す言葉</label>
+  <input type="search" id="q" placeholder="例：図書館" autocomplete="off" enterkeyhint="search">
+  <div class="row qf">
+    <select id="qWho" aria-label="発言した人で絞り込む"><option value="">全員</option></select>
+    <select id="qTab" aria-label="タブで絞り込む"><option value="">すべてのタブ</option></select>
+  </div>
+  <p class="msg" id="qInfo" role="status">ログを読み込むと検索できます。</p>
+  <ol class="hits" id="hits"></ol>
+  <div style="margin-top:8px"><button type="button" id="qMore" class="small" hidden>さらに表示</button></div>
 </section>
 
 <p class="note" style="text-align:center">7版・パルプで幸運を使って失敗を成功にしたロールは成長しません。ログ上は「失敗」のままなので、最初から数えていません。</p>
@@ -230,7 +266,7 @@ ul.log li{margin:2px 0;word-break:break-all}
   function isKP(n){ return KPNAME.test(n) }
 
   // ---- 設定の保存（このブラウザの中だけ） ----
-  var prefs = {mode:'auto', nobp:true, ex:null, chars:{}, merges:{}};
+  var prefs = {mode:'auto', nobp:true, ex:null, chars:{}, merges:{}, pl:{}, plMain:{}, nomerge:{}};
   var canSave = true;
   function loadPrefs(){
     try{
@@ -243,6 +279,9 @@ ul.log li{margin:2px 0;word-break:break-all}
       if(typeof p.ex === 'string') prefs.ex = p.ex;
       if(p.chars && typeof p.chars === 'object') Object.keys(p.chars).forEach(function(k){ if(typeof p.chars[k] === 'boolean') prefs.chars[k] = p.chars[k] });
       if(p.merges && typeof p.merges === 'object') Object.keys(p.merges).forEach(function(k){ if(typeof p.merges[k] === 'string') prefs.merges[k] = p.merges[k] });
+      if(p.pl && typeof p.pl === 'object') Object.keys(p.pl).forEach(function(k){ if(typeof p.pl[k] === 'string' && p.pl[k].trim()) prefs.pl[k] = p.pl[k].trim().slice(0,40) });
+      if(p.plMain && typeof p.plMain === 'object') Object.keys(p.plMain).forEach(function(k){ if(typeof p.plMain[k] === 'string') prefs.plMain[k] = p.plMain[k] });
+      if(p.nomerge && typeof p.nomerge === 'object') Object.keys(p.nomerge).forEach(function(k){ if(p.nomerge[k] === true) prefs.nomerge[k] = true });
     }catch(e){
       // 壊れた設定は使わない（消そうとして失敗しても動作は続ける）
       try{ window.localStorage.removeItem(STORE_KEY) }catch(e2){}
@@ -251,7 +290,7 @@ ul.log li{margin:2px 0;word-break:break-all}
   function trimMap(m, max){ var ks = Object.keys(m); if(ks.length > max) ks.slice(0, ks.length - max).forEach(function(k){ delete m[k] }) }
   function savePrefs(){
     if(!canSave) return;
-    trimMap(prefs.chars, 300); trimMap(prefs.merges, 300);
+    trimMap(prefs.chars, 300); trimMap(prefs.merges, 300); trimMap(prefs.pl, 300); trimMap(prefs.plMain, 100); trimMap(prefs.nomerge, 300);
     try{
       window.localStorage.setItem(STORE_KEY, JSON.stringify(prefs));
     }catch(e){
@@ -291,6 +330,7 @@ ul.log li{margin:2px 0;word-break:break-all}
   var messages = [];     // {tab,name,text,raw}
   var tabOn = {}, charOn = {};
   var rollNames = [];    // 技能ロールをした人
+  var msgCount = {}, nameColor = {};   // 発言の数、HTMLログの文字色
   var overrides = {};    // 結果画面で直した技能値・外した技能（読み込み直すまで）
   var hasRun = false;
 
@@ -314,7 +354,10 @@ ul.log li{margin:2px 0;word-break:break-all}
     var out = [];
     Array.prototype.forEach.call(doc.querySelectorAll('p'), function(p){
       var sp = childSpans(p);
-      if(sp.length >= 3) out.push({tab:sp[0].textContent.replace(/[\[\]\s]/g,''), name:sp[1].textContent.trim(), text:nodeText(sp[2])});
+      // ココフォリアのHTMLログは発言ごとに文字色が付いている（PLの候補に使う）
+      var st = p.getAttribute('style') || '', cm = st.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+      var col = cm ? cm[1].trim().toLowerCase().replace(/\s+/g,'') : '';
+      if(sp.length >= 3) out.push({tab:sp[0].textContent.replace(/[\[\]\s]/g,''), name:sp[1].textContent.trim(), text:nodeText(sp[2]), color:col});
       else { var m = parseLine(nodeText(p)); if(m) out.push(m) }
     });
     return out;
@@ -437,13 +480,121 @@ ul.log li{margin:2px 0;word-break:break-all}
     if(base && base !== name && rollNames.indexOf(base) >= 0) return base;
     return '';
   }
+  function plOf(name){ return (prefs.pl[name] || '').trim() }
+  function plMembers(pl){ return rollNames.filter(function(n){ return plOf(n) === pl }) }
+  function byCount(a, b){ return (msgCount[b] || 0) - (msgCount[a] || 0) }
+  // 同じPL名のキャラクターをまとめる先（いちばん多く発言した名前。選び直せる）
+  function plMainOf(pl){
+    var mem = plMembers(pl);
+    if(mem.length < 2) return '';
+    var main = prefs.plMain[pl];
+    if(mem.indexOf(main) < 0) main = mem.slice().sort(byCount)[0];
+    return main;
+  }
+  function plTarget(name){
+    var pl = plOf(name); if(!pl) return '';
+    var main = plMainOf(pl);
+    return (main && main !== name) ? main : '';
+  }
+  function implicitTarget(name){ return plTarget(name) || autoMerge(name) }
   function mergeTarget(name){
     if(Object.prototype.hasOwnProperty.call(prefs.merges, name)){
       var t = prefs.merges[name];
       return (t && t !== name && rollNames.indexOf(t) >= 0) ? t : '';
     }
-    return autoMerge(name);
+    return implicitTarget(name);
   }
+
+  // ---- まとめの候補（文字色が同じ・名前が似ている）とPLごとのまとめ ----
+  var STATUS = /(HP|MP|SAN|ＨＰ|ＭＰ|ＳＡＮ|正気度|耐久|体力|魔力|幸運)\s*[:：=＝]?\s*[\d０-９]+(\s*[\/／]\s*[\d０-９]+)?/gi;
+  function nameKey(n){
+    return String(n).replace(STATUS,'').replace(/[\s　・･\-－‐_＿:：\/／|｜【】\[\]［］（）()「」『』<>＜＞〈〉《》★☆◆◇●○◎♪!！?？.。,、~〜]/g,'').toLowerCase();
+  }
+  function candKey(names){ return names.slice().sort().join('\u0001') }
+  function candidates(){
+    var out = [], seen = {};
+    // KP・NPCの名前は候補に出さない（もともと数えないため）
+    var pool = rollNames.filter(function(n){ return !isKP(n) });
+    function push(names, why, color){
+      names = uniq(names);
+      if(names.length < 2) return;
+      var k = candKey(names);
+      if(prefs.nomerge[k]) return;
+      // すでに全員が同じ名前にまとまっていれば出さない
+      var ef = names.map(function(n){ return effName(n) });
+      if(ef.every(function(e){ return e !== null && e === ef[0] })) return;
+      if(seen[k]){ if(seen[k].why.indexOf(why) < 0) seen[k].why += '・' + why; return }
+      var c = {names:names.slice().sort(byCount), why:why, color:color, key:k};
+      seen[k] = c; out.push(c);
+    }
+    // 文字色が同じ（HTMLのログだけ）
+    var byColor = {};
+    pool.forEach(function(n){ var c = nameColor[n]; if(c) (byColor[c] = byColor[c] || []).push(n) });
+    Object.keys(byColor).forEach(function(c){ if(byColor[c].length >= 2 && byColor[c].length <= 8) push(byColor[c], '文字色が同じ', c) });
+    // 名前が似ている（HPなどの表記・記号の違い、片方がもう片方を含む）
+    var parent = {};
+    function find(x){ while(parent[x] && parent[x] !== x) x = parent[x]; return x }
+    pool.forEach(function(n){ parent[n] = n });
+    for(var i=0;i<pool.length;i++){
+      for(var j=i+1;j<pool.length;j++){
+        var a = nameKey(pool[i]), b = nameKey(pool[j]);
+        if(!a || !b) continue;
+        var short = a.length <= b.length ? a : b, long = a.length <= b.length ? b : a;
+        if(a === b || (short.length >= 2 && long.indexOf(short) >= 0)) parent[find(pool[j])] = find(pool[i]);
+      }
+    }
+    var groups = {};
+    pool.forEach(function(n){ var r = find(n); (groups[r] = groups[r] || []).push(n) });
+    Object.keys(groups).forEach(function(r){ if(groups[r].length >= 2) push(groups[r], '名前が似ている', '') });
+    return out;
+  }
+  function renderCands(){
+    var box = $('cands'); box.innerHTML = '';
+    if(!rollNames.length) return;
+    // PLごとのまとめ
+    var pls = uniq(rollNames.map(plOf).filter(Boolean)).filter(function(pl){ return plMembers(pl).length >= 2 });
+    if(pls.length){
+      var h = document.createElement('h3'); h.textContent = 'PLごとのまとめ'; box.appendChild(h);
+      pls.forEach(function(pl){
+        var mem = plMembers(pl), main = plMainOf(pl);
+        var d = document.createElement('div'); d.className = 'cand';
+        var t = document.createElement('div'); t.textContent = 'PL「' + pl + '」：' + mem.join('・'); d.appendChild(t);
+        var row = document.createElement('label'); row.className = 'row';
+        var sp = document.createElement('span'); sp.className = 'sub'; sp.textContent = '出す名前'; sp.style.fontSize = '13px'; row.appendChild(sp);
+        var sel = document.createElement('select'); sel.setAttribute('aria-label', 'PL「' + pl + '」の出す名前');
+        mem.slice().sort(byCount).forEach(function(n){ var o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o) });
+        sel.value = main;
+        sel.onchange = function(){ prefs.plMain[pl] = sel.value; savePrefs(); refreshChars() };
+        row.appendChild(sel); d.appendChild(row);
+        box.appendChild(d);
+      });
+    }
+    var cs = candidates();
+    if(cs.length){
+      var h2 = document.createElement('h3'); h2.textContent = '同じキャラクターかも（押したときだけまとめます）'; box.appendChild(h2);
+      cs.forEach(function(c){
+        var d = document.createElement('div'); d.className = 'cand';
+        var t = document.createElement('div');
+        if(c.color && /^#?[0-9a-f]{3,8}$|^rgba?\([\d.,%\s]+\)$/i.test(c.color)){ var sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = c.color; t.appendChild(sw) }
+        t.appendChild(document.createTextNode(c.names.join('・')));
+        d.appendChild(t);
+        var w = document.createElement('span'); w.className = 'why'; w.textContent = c.why + '。「' + c.names[0] + '」にまとめます。'; d.appendChild(w);
+        var row = document.createElement('div'); row.className = 'row';
+        var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'tiny'; ok.textContent = 'まとめる';
+        var ng = document.createElement('button'); ng.type = 'button'; ng.className = 'tiny quiet'; ng.textContent = '別のキャラクター';
+        ok.onclick = function(){
+          var main = c.names[0];
+          c.names.forEach(function(n){ if(n !== main) prefs.merges[n] = main });
+          if(Object.prototype.hasOwnProperty.call(prefs.merges, main) && prefs.merges[main]) delete prefs.merges[main];
+          savePrefs(); refreshChars();
+        };
+        ng.onclick = function(){ prefs.nomerge[c.key] = true; savePrefs(); renderCands() };
+        row.appendChild(ok); row.appendChild(ng); d.appendChild(row);
+        box.appendChild(d);
+      });
+    }
+  }
+  function refreshChars(){ charRows(); renderCands(); fillRange(); changed() }
   // まとめ先をたどって最後の名前を出す。輪になっていたら null
   function effName(name){
     var seen = {}, cur = name;
@@ -649,26 +800,57 @@ ul.log li{margin:2px 0;word-break:break-all}
         row.classList.toggle('off', !c.checked); fillRange(); changed();
       };
       row.appendChild(l);
+      // 発言を見て確かめる
+      var pk = document.createElement('button'); pk.type = 'button'; pk.className = 'tiny quiet'; pk.textContent = '発言を見る';
+      pk.setAttribute('aria-expanded','false');
+      var peek = null;
+      pk.onclick = function(){
+        if(peek){ peek.remove(); peek = null; pk.textContent = '発言を見る'; pk.setAttribute('aria-expanded','false'); return }
+        peek = document.createElement('ul'); peek.className = 'peek';
+        var ms = messages.filter(function(m){ return m.name === v });
+        var talk = ms.filter(function(m){ return !isRollLine(m.text) }), roll = ms.filter(function(m){ return isRollLine(m.text) });
+        talk.slice(0,3).concat(roll.slice(0, Math.max(1, 4 - Math.min(3, talk.length)))).slice(0,4).forEach(function(m){
+          var li = document.createElement('li'); var t = (m.raw || m.text).replace(/\s+/g,' ');
+          li.textContent = '[' + m.tab + '] ' + (t.length > 90 ? t.slice(0,90) + '…' : t); peek.appendChild(li);
+        });
+        if(!peek.children.length){ var li = document.createElement('li'); li.textContent = '発言が見つかりませんでした'; peek.appendChild(li) }
+        row.appendChild(peek); pk.textContent = '閉じる'; pk.setAttribute('aria-expanded','true');
+      };
+      row.appendChild(pk);
+      // PL名（同じPL名のキャラクターは1つにまとめる）
+      var plw = document.createElement('label'); plw.className = 'pl';
+      var pls = document.createElement('span'); pls.textContent = 'PL'; plw.appendChild(pls);
+      var pli = document.createElement('input'); pli.type = 'text'; pli.setAttribute('list','plList'); pli.maxLength = 40; pli.placeholder = '例：るな'; pli.value = plOf(v);
+      pli.setAttribute('aria-label', v + 'を操作しているPL');
+      pli.onchange = function(){
+        var val = pli.value.trim();
+        if(val) prefs.pl[v] = val; else delete prefs.pl[v];
+        savePrefs(); refreshChars();
+      };
+      plw.appendChild(pli); row.appendChild(plw);
       if(rollNames.length > 1){
         var mg = document.createElement('label'); mg.className = 'mg';
         var mgl = document.createElement('span'); mgl.textContent = 'まとめ先'; mg.appendChild(mgl);
         var sel = document.createElement('select'); sel.setAttribute('aria-label', v + 'のまとめ先');
-        var auto = autoMerge(v);
+        var auto = autoMerge(v), viaPl = plTarget(v), implicit = implicitTarget(v);
         var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'まとめない'; sel.appendChild(o0);
         rollNames.forEach(function(o){
           if(o === v) return;
-          var op = document.createElement('option'); op.value = o; op.textContent = o + (o === auto ? '（自動）' : ''); sel.appendChild(op);
+          var op = document.createElement('option'); op.value = o; op.textContent = o + (o === viaPl ? '（PL）' : (o === auto && !viaPl ? '（自動）' : '')); sel.appendChild(op);
         });
         sel.value = mergeTarget(v);
         sel.onchange = function(){
-          if(sel.value === auto) delete prefs.merges[v];   // 自動と同じなら覚えない
+          if(sel.value === implicit) delete prefs.merges[v];   // 自動・PLと同じなら覚えない
           else prefs.merges[v] = sel.value;
-          savePrefs(); changed();
+          savePrefs(); renderCands(); changed();
         };
         mg.appendChild(sel); row.appendChild(mg);
       }
       box.appendChild(row);
     });
+    // PL名の入力候補
+    var dl = $('plList'); dl.innerHTML = '';
+    uniq(Object.keys(prefs.pl).map(function(k){ return prefs.pl[k] })).slice(0,50).forEach(function(p){ var o = document.createElement('option'); o.value = p; dl.appendChild(o) });
   }
   function uniq(a){var s={},o=[];a.forEach(function(x){if(!s[x]){s[x]=1;o.push(x)}});return o}
 
@@ -680,8 +862,20 @@ ul.log li{margin:2px 0;word-break:break-all}
     $('fromSel').value = ''; $('toSel').value = '';
     var tabs = uniq(messages.map(function(m){return m.tab}));
     rollNames = uniq(messages.filter(function(m){return isRollLine(m.text)}).map(function(m){return m.name}));
+    // 発言の数と、いちばん多く使われた文字色
+    msgCount = {}; nameColor = {};
+    var colCount = {};
+    messages.forEach(function(m){
+      msgCount[m.name] = (msgCount[m.name] || 0) + 1;
+      if(m.color){ var k = m.name + '\u0000' + m.color; colCount[k] = (colCount[k] || 0) + 1 }
+    });
+    var best = {};
+    Object.keys(colCount).forEach(function(k){ var p = k.split('\u0000'); if(!best[p[0]] || colCount[k] > best[p[0]].n) best[p[0]] = {c:p[1], n:colCount[k]} });
+    Object.keys(best).forEach(function(n){ nameColor[n] = best[n].c });
     tabChips(tabs);
     charRows();
+    renderCands();
+    searchOptions();
     fillRange();
     applyMode();
     if(failed) setLoaded('ログを読み取る途中でエラーが起きました。ココフォリアから出力したログか確かめてください。', true);
@@ -828,6 +1022,61 @@ ul.log li{margin:2px 0;word-break:break-all}
   }
   function selectPre(el){ try{ var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); el.scrollIntoView({block:'nearest'}) }catch(e){} }
 
+  // ---- ログを検索（範囲・抽出とは別） ----
+  var qShown = 100, qt;
+  function searchOptions(){
+    var w = $('qWho'), t = $('qTab'), wv = w.value, tv = t.value;
+    w.innerHTML = '<option value="">全員</option>'; t.innerHTML = '<option value="">すべてのタブ</option>';
+    uniq(messages.map(function(m){ return m.name })).forEach(function(n){ var o = document.createElement('option'); o.value = '#' + n; o.textContent = n || '（無名）'; w.appendChild(o) });
+    uniq(messages.map(function(m){ return m.tab })).forEach(function(n){ var o = document.createElement('option'); o.value = '#' + n; o.textContent = n || '（無名）'; t.appendChild(o) });
+    if(wv && w.querySelector('option[value="' + wv.replace(/"/g,'\\"') + '"]')) w.value = wv;
+    if(tv && t.querySelector('option[value="' + tv.replace(/"/g,'\\"') + '"]')) t.value = tv;
+    qShown = 100; doSearch();
+  }
+  // 見つかった言葉に印を付ける（全角・半角の数字や大文字小文字の違いも同じとみなす）
+  function highlight(text, q){
+    var low = norm(text).toLowerCase(), out = '', pos = 0, i;
+    if(low.length !== text.length) return esc(text);
+    while(q && (i = low.indexOf(q, pos)) >= 0){
+      out += esc(text.slice(pos, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>';
+      pos = i + q.length;
+    }
+    return out + esc(text.slice(pos));
+  }
+  function doSearch(){
+    var info = $('qInfo'), list = $('hits'), more = $('qMore');
+    list.innerHTML = ''; more.hidden = true; info.className = 'msg';
+    if(!messages.length){ info.textContent = 'ログを読み込むと検索できます。'; return }
+    var q = $('q').value.trim();
+    if(!q){ info.textContent = '言葉を入れると、その言葉を含む発言を出します。'; return }
+    try{
+      var qn = norm(q).toLowerCase(), who = $('qWho').value, tab = $('qTab').value, found = [];
+      messages.forEach(function(m, i){
+        if(who && '#' + m.name !== who) return;
+        if(tab && '#' + m.tab !== tab) return;
+        if(norm(m.raw || m.text).toLowerCase().indexOf(qn) >= 0 || norm(m.name).toLowerCase().indexOf(qn) >= 0) found.push(i);
+      });
+      if(!found.length){ info.textContent = '「' + q + '」を含む発言は見つかりませんでした。'; return }
+      info.textContent = '「' + q + '」を含む発言：' + found.length + '件' + (found.length > qShown ? '（' + qShown + '件まで表示）' : '');
+      var frag = document.createDocumentFragment();
+      found.slice(0, qShown).forEach(function(i){
+        var m = messages[i], li = document.createElement('li');
+        var raw = m.raw || m.text;
+        if(raw.length > 400) raw = raw.slice(0, 400) + '…';
+        li.innerHTML = '<span class="meta">' + (i + 1) + '番目　[' + esc(m.tab) + '] ' + highlight(m.name, qn) + '</span>' + highlight(raw, qn);
+        frag.appendChild(li);
+      });
+      list.appendChild(frag);
+      more.hidden = found.length <= qShown;
+    }catch(e){
+      info.textContent = '検索の途中でエラーが起きました。言葉を変えてもう一度試してください。'; info.className = 'msg err';
+    }
+  }
+  $('q').oninput = function(){ clearTimeout(qt); qShown = 100; qt = setTimeout(doSearch, 200) };
+  $('q').onkeydown = function(e){ if(e.key === 'Enter'){ clearTimeout(qt); qShown = 100; doSearch(); try{ this.blur() }catch(x){} } };
+  $('qWho').onchange = $('qTab').onchange = function(){ qShown = 100; doSearch() };
+  $('qMore').onclick = function(){ qShown += 100; doSearch() };
+
   // ---- 抽出して表示 ----
   function run(scroll){
     if(!messages.length){ setStatus('先にログを読み込んでください。', 'err'); $('out').hidden = true; return }
@@ -897,7 +1146,7 @@ ul.log li{margin:2px 0;word-break:break-all}
     clearTimeout(pt); var v = this.value;
     pt = setTimeout(function(){
       if(v.trim()) load(v, '貼り付け');
-      else { messages = []; rollNames = []; setLoaded('', false); $('out').hidden = true; setStatus(''); hasRun = false; fillRange(); charRows(); $('tabs').innerHTML = '<span class="note" style="margin:0">ログを読み込むと表示されます</span>' }
+      else { messages = []; rollNames = []; setLoaded('', false); $('out').hidden = true; setStatus(''); hasRun = false; fillRange(); charRows(); renderCands(); searchOptions(); $('tabs').innerHTML = '<span class="note" style="margin:0">ログを読み込むと表示されます</span>' }
     }, 300);
   };
   Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function(r){
@@ -913,12 +1162,12 @@ ul.log li{margin:2px 0;word-break:break-all}
   $('from').oninput = $('to').oninput = function(){ changed() };
   $('run').onclick = function(){ run(true) };
   $('reset').onclick = function(){
-    prefs = {mode:'auto', nobp:true, ex:null, chars:{}, merges:{}};
+    prefs = {mode:'auto', nobp:true, ex:null, chars:{}, merges:{}, pl:{}, plMain:{}, nomerge:{}};
     try{ window.localStorage.removeItem(STORE_KEY) }catch(e){}
     document.querySelector('input[name=mode][value=auto]').checked = true;
     $('nobp').checked = true;
     charOn = {};
-    applyMode(); charRows(); fillRange();
+    applyMode(); charRows(); renderCands(); fillRange();
     $('saveNote').textContent = canSave ? '設定を最初に戻しました。' : 'このブラウザでは設定を保存できません（閉じると元に戻ります）。';
     $('saveNote').className = canSave ? 'msg ok' : 'msg err';
     changed();
